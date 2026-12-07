@@ -1,0 +1,551 @@
+[
+  {
+    "id": 1,
+    "category": "Kategori",
+    "name": "Malzeme",
+    "stock": 0,
+    "threshold": 0,
+    "unit": "adet",
+    "hasStock": true
+  },
+  {
+    "id": 2,
+    "category": "Şanti, çikolata ve pastacılık malzemeleri",
+    "name": "Hopla sıvı şanti (şekersiz)",
+    "stock": 0.0,
+    "threshold": 2.0,
+    "unit": "adet",
+    "hasStock": true
+  },
+  {
+    "id": 3,
+    "category": "Şanti, çikolata ve pastacılık malzemeleri",
+    "name": "Blue Bead toz şanti",
+    "stock": 0.5,
+    "threshold": 1.0,
+    "unit": "kg",
+    "hasStock": true
+  },
+  {
+    "id": 4,
+    "category": "Şanti, çikolata ve pastacılık malzemeleri",
+    "name": "Sütlü çikolata",
+    "stock": 0.0,
+    "threshold": 0.5,
+    "unit": "kg",
+    "hasStock": true
+  },
+  {
+    "id": 5,
+    "category": "Şanti, çikolata ve pastacılık malzemeleri",
+    "name": "Beyaz çikolata",
+    "stock": 0.5,
+    "threshold": 0.5,
+    "unit": "kg",
+    "hasStock": true
+  },
+  {
+    "id": 6,
+    "category": "Şanti, çikolata ve pastacılık malzemeleri",
+    "name": "Bitter çikolata",
+    "stock": 3.0,
+    "threshold": 0.5,
+    "unit": "kg",
+    "hasStock": true
+  },
+  {
+    "id": 7,
+    "category": "Şanti, çikolata ve pastacılık malzemeleri",
+    "name": "Çikolata sosu",
+    "stock": 1.0,
+    "threshold": 1.0,
+    "unit": "adet",
+    "hasStock": true
+  },
+  {
+    "id": 8,
+    "category": "Şanti, çikolata ve pastacılık malzemeleri",
+    "name": "Kakao",
+    "stock": 1.0,
+    "threshold": 1.0,
+    "unit": "paket",
+    "hasStock": true
+  },
+  {
+    "id": 9,
+    "category": "Şanti, çikolata ve pastacılık malzemeleri",
+    "name": "Mısır nişastası",
+    "stock": 1.0,
+    "threshold": 1.0,
+    "unit": "paket",
+    "hasStock": true
+  },
+  {
+    "id": 10,
+    "category": "Şanti, çikolata ve pastacılık malzemeleri",
+    "name": "Ovalex",
+    "stock": 0.75,
+    "threshold": 0.2,
+    "unit": "kg",
+    "hasStock": true
+  },
+  {
+    "id": 11,
+    "category": "Şanti, çikolata ve pastacılık malzemeleri",
+    "name": "Dekor jel",
+    "stock": 1.0,
+    "threshold": 0.2,
+    "unit": "kg",
+    "hasStock": true
+  },
+  {
+    "id": 12,
+    "category": "Şanti, çikolata ve pastacılık malzemeleri",
+    "name": "Glaze",
+    "stock": 0.0,
+    "threshold": 0.5,
+    "unit": "adet",
+    "hasStock": true
+  },
+  {
+    "id": 13,
+    "category": "Şeker hamurları – ana renkler",
+    "name": "Beyaz",
+    "stock": 0.0,
+    "threshold": 0.5,
+    "unit": "kg",
+    "hasStock": true
+  },
+  {
+    "id": 14,
+    "category": "Şeker hamurları – ana renkler",
+    "name": "Siyah",
+    "stock": 1.0,
+    "threshold": 0.5,
+    "unit": "kg",
+    "hasStock": true
+  },
+  {
+    "id": 15,
+    "category": "Şeker hamurları – ana renkler",
+    "name": "Kırmızı",
+    "stock": 0.5,
+    "threshold": 0.5,
+    "unit": "kg",
+    "hasStock": true
+  },
+  {
+    "id": 16,
+    "category": "Şeker hamurları – ana renkler",
+    "name": "Mavi",
+    "stock": 0.5,
+    "threshold": 0.2,
+    "unit": "kg",
+    "hasStock": true
+  },
+  {
+    "id": 17,
+    "category": "Şeker hamurları – ana renkler",
+    "name": "Sarı",
+    "stock": 0.0,
+    "threshold": 0.2,
+    "unit": "kg",
+    "hasStock": true
+  },
+  {
+    "id": 18,
+    "category": "Şeker hamurları – ana renkler",
+    "name": "Yeşil",
+    "stock": 0.5,
+    "threshold": 0.2,
+    "unit": "kg",
+    "hasStock": true
+  },
+  {
+    "id": 19,
+    "category": "Şeker hamurları – ana renkler",
+    "name": "Pembe",
+    "stock": 2.0,
+    "threshold": 0.2,
+    "unit": "kg",
+    "hasStock": true
+  },
+  {
+    "id": 20,
+    "category": "Şeker hamurları – ana renkler",
+    "name": "Kahverengi",
+    "stock": 1.0,
+    "threshold": 0.5,
+    "unit": "kg",
+    "hasStock": true
+  },
+  {
+    "id": 21,
+    "category": "Şeker hamurları – ana renkler",
+    "name": "Turuncu",
+    "stock": 0.1,
+    "threshold": 0.2,
+    "unit": "kg",
+    "hasStock": true
+  },
+  {
+    "id": 22,
+    "category": "Gıda boyaları",
+    "name": "Siyah",
+    "stock": 1.0,
+    "threshold": 0.5,
+    "unit": "adet",
+    "hasStock": true
+  },
+  {
+    "id": 23,
+    "category": "Gıda boyaları",
+    "name": "Pembe",
+    "stock": 2.0,
+    "threshold": 0.5,
+    "unit": "adet",
+    "hasStock": true
+  },
+  {
+    "id": 24,
+    "category": "Gıda boyaları",
+    "name": "Kırmızı",
+    "stock": 0.5,
+    "threshold": 0.5,
+    "unit": "adet",
+    "hasStock": true
+  },
+  {
+    "id": 25,
+    "category": "Gıda boyaları",
+    "name": "Sarı",
+    "stock": 0.0,
+    "threshold": 0.5,
+    "unit": "adet",
+    "hasStock": true
+  },
+  {
+    "id": 26,
+    "category": "Gıda boyaları",
+    "name": "Mor",
+    "stock": 0.5,
+    "threshold": 0.5,
+    "unit": "adet",
+    "hasStock": true
+  },
+  {
+    "id": 27,
+    "category": "Gıda boyaları",
+    "name": "Mavi",
+    "stock": 0.5,
+    "threshold": 0.5,
+    "unit": "adet",
+    "hasStock": true
+  },
+  {
+    "id": 28,
+    "category": "Gıda boyaları",
+    "name": "Yeşil",
+    "stock": 0.5,
+    "threshold": 0.5,
+    "unit": "adet",
+    "hasStock": true
+  },
+  {
+    "id": 29,
+    "category": "Gıda boyaları",
+    "name": "Kahverengi",
+    "stock": 1.0,
+    "threshold": 0.5,
+    "unit": "adet",
+    "hasStock": true
+  },
+  {
+    "id": 30,
+    "category": "Gıda boyaları",
+    "name": "Lacivert",
+    "stock": 0.0,
+    "threshold": 0.5,
+    "unit": "adet",
+    "hasStock": true
+  },
+  {
+    "id": 31,
+    "category": "Gıda boyaları",
+    "name": "Turuncu",
+    "stock": 0.1,
+    "threshold": 0.5,
+    "unit": "kg",
+    "hasStock": true
+  },
+  {
+    "id": 32,
+    "category": "Gıda boyaları",
+    "name": "Beyaz",
+    "stock": 0.0,
+    "threshold": 0.5,
+    "unit": "adet",
+    "hasStock": true
+  },
+  {
+    "id": 33,
+    "category": "Metalik boyalar ve dekor tozları",
+    "name": "Sedef",
+    "stock": 1.0,
+    "threshold": 0.5,
+    "unit": "kutu",
+    "hasStock": true
+  },
+  {
+    "id": 34,
+    "category": "Metalik boyalar ve dekor tozları",
+    "name": "Yenilebilir altın yaprak",
+    "stock": 1.0,
+    "threshold": 0.5,
+    "unit": "kutu",
+    "hasStock": true
+  },
+  {
+    "id": 35,
+    "category": "Metalik boyalar ve dekor tozları",
+    "name": "Yenilebilir altın metalik toz",
+    "stock": 1.0,
+    "threshold": 1.0,
+    "unit": "kutu",
+    "hasStock": true
+  },
+  {
+    "id": 36,
+    "category": "Metalik boyalar ve dekor tozları",
+    "name": "Silver metalik toz boya",
+    "stock": 2.0,
+    "threshold": 1.0,
+    "unit": "adet",
+    "hasStock": true
+  },
+  {
+    "id": 37,
+    "category": "Metalik boyalar ve dekor tozları",
+    "name": "Gold metalik toz boya",
+    "stock": 3.0,
+    "threshold": 1.0,
+    "unit": "adet",
+    "hasStock": true
+  },
+  {
+    "id": 38,
+    "category": "Metalik boyalar ve dekor tozları",
+    "name": "Metalik pembe toz boya",
+    "stock": 1.0,
+    "threshold": 0.5,
+    "unit": "adet",
+    "hasStock": true
+  },
+  {
+    "id": 39,
+    "category": "Metalik boyalar ve dekor tozları",
+    "name": "Metalik bakır toz boya",
+    "stock": 1.0,
+    "threshold": 0.5,
+    "unit": "adet",
+    "hasStock": true
+  },
+  {
+    "id": 40,
+    "category": "Metalik boyalar ve dekor tozları",
+    "name": "Sedef metalik toz boya",
+    "stock": 1.0,
+    "threshold": 0.5,
+    "unit": "adet",
+    "hasStock": true
+  },
+  {
+    "id": 41,
+    "category": "Yenilebilir dekorasyonlar",
+    "name": "Yenilebilir kelebek",
+    "stock": 3.0,
+    "threshold": 1.0,
+    "unit": "paket",
+    "hasStock": true
+  },
+  {
+    "id": 42,
+    "category": "Yenilebilir dekorasyonlar",
+    "name": "Renkli dekor boncuk",
+    "stock": 1.0,
+    "threshold": 0.5,
+    "unit": "kutu",
+    "hasStock": true
+  },
+  {
+    "id": 43,
+    "category": "Yenilebilir dekorasyonlar",
+    "name": "Gümüş sanding (toz dekor boncuk)",
+    "stock": 1.0,
+    "threshold": 0.5,
+    "unit": "kutu",
+    "hasStock": true
+  },
+  {
+    "id": 44,
+    "category": "Yenilebilir dekorasyonlar",
+    "name": "Ufak boy dekor inci",
+    "stock": 1.0,
+    "threshold": 0.5,
+    "unit": "kutu",
+    "hasStock": true
+  },
+  {
+    "id": 45,
+    "category": "Yenilebilir dekorasyonlar",
+    "name": "Orta boy dekor inci",
+    "stock": 1.0,
+    "threshold": 0.5,
+    "unit": "kutu",
+    "hasStock": true
+  },
+  {
+    "id": 46,
+    "category": "Yenilebilir dekorasyonlar",
+    "name": "Büyük boy dekor inci",
+    "stock": 0.5,
+    "threshold": 0.5,
+    "unit": "kutu",
+    "hasStock": true
+  },
+  {
+    "id": 47,
+    "category": "Yenilebilir dekorasyonlar",
+    "name": "Gold dekor inci",
+    "stock": 1.0,
+    "threshold": 0.5,
+    "unit": "kutu",
+    "hasStock": true
+  },
+  {
+    "id": 48,
+    "category": "Yenilebilir dekorasyonlar",
+    "name": "Silver dekor inci",
+    "stock": 0.5,
+    "threshold": 0.5,
+    "unit": "kutu",
+    "hasStock": true
+  },
+  {
+    "id": 49,
+    "category": "Yenilebilir dekorasyonlar",
+    "name": "Silver uzun dekor çubuk",
+    "stock": 0.5,
+    "threshold": 3.0,
+    "unit": "kutu",
+    "hasStock": true
+  },
+  {
+    "id": 50,
+    "category": "Çubuk, destek ve pasta ekipmanları",
+    "name": "Çöp şiş",
+    "stock": 2.0,
+    "threshold": 1.0,
+    "unit": "paket",
+    "hasStock": true
+  },
+  {
+    "id": 51,
+    "category": "Çubuk, destek ve pasta ekipmanları",
+    "name": "Çift kat çubuğu",
+    "stock": 1.0,
+    "threshold": 3.0,
+    "unit": "adet",
+    "hasStock": true
+  },
+  {
+    "id": 52,
+    "category": "Çubuk, destek ve pasta ekipmanları",
+    "name": "Büyük şanti torbası",
+    "stock": 0.0,
+    "threshold": 0.5,
+    "unit": "adet",
+    "hasStock": true
+  },
+  {
+    "id": 53,
+    "category": "Çubuk, destek ve pasta ekipmanları",
+    "name": "Ufak şanti torbası",
+    "stock": 0.0,
+    "threshold": 0.5,
+    "unit": "adet",
+    "hasStock": true
+  },
+  {
+    "id": 54,
+    "category": "Çubuk, destek ve pasta ekipmanları",
+    "name": "Yan dekor asetat",
+    "stock": 1.0,
+    "threshold": 0.5,
+    "unit": "adet",
+    "hasStock": true
+  },
+  {
+    "id": 55,
+    "category": "Çubuk, destek ve pasta ekipmanları",
+    "name": "Mum",
+    "stock": 2.0,
+    "threshold": 2.0,
+    "unit": "paket",
+    "hasStock": true
+  },
+  {
+    "id": 56,
+    "category": "Pasta kutuları ve altlıklar",
+    "name": "30x30 pasta kutusu",
+    "stock": 1.0,
+    "threshold": 5.0,
+    "unit": "adet",
+    "hasStock": true
+  },
+  {
+    "id": 57,
+    "category": "Pasta kutuları ve altlıklar",
+    "name": "30x30 pasta altlığı",
+    "stock": 2.0,
+    "threshold": 5.0,
+    "unit": "adet",
+    "hasStock": true
+  },
+  {
+    "id": 58,
+    "category": "Temel gıda malzemeleri",
+    "name": "Un",
+    "stock": 1.0,
+    "threshold": 0.5,
+    "unit": "kg",
+    "hasStock": true
+  },
+  {
+    "id": 59,
+    "category": "Temel gıda malzemeleri",
+    "name": "Şeker",
+    "stock": 0.5,
+    "threshold": 0.5,
+    "unit": "kg",
+    "hasStock": true
+  },
+  {
+    "id": 60,
+    "category": "Temel gıda malzemeleri",
+    "name": "Süt",
+    "stock": 1.0,
+    "threshold": 0.5,
+    "unit": "kg",
+    "hasStock": true
+  },
+  {
+    "id": 61,
+    "category": "Temel gıda malzemeleri",
+    "name": "Yumurta",
+    "stock": 1.0,
+    "threshold": 15.0,
+    "unit": "koli",
+    "hasStock": true
+  }
+]
