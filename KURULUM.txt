@@ -1,15 +1,14 @@
-BUTİK PASTA STOK – iPHONE UYGULAMASI
+ELIF BUTIK PASTA - MALZEME TAKIP LISTESI
 
-Bu klasörde iPhone ana ekranına eklenebilen küçük stok takip uygulaması bulunur. Ürünler ve kritik stok eşikleri mevcut stok dosyasından aktarılmıştır. Stok değerleri yalnızca bu iPhone/tarayıcıda saklanır; Excel ile senkronizasyon yoktur.
+GitHub deposuna bu ZIP'in içindeki dosyaların tamamını yükleyin.
+Aynı isimli dosyaların üzerine yazılmasını onaylayın ve Commit changes yapın.
 
-ÖNEMLİ: iPhone ana ekranına gerçek uygulama gibi eklemek ve çevrimdışı kullanmak için dosyaların HTTPS üzerinden yayınlanması gerekir. Ücretsiz seçenek GitHub Pages'tir.
+ÖNEMLİ:
+- app.js içindeki mevcut localStorage kayıt anahtarı korunmuştur.
+- Ürün listesi ve stok hesaplama mantığı değiştirilmemiştir.
+- iPhone'daki mevcut stok girişlerini silmeyin; Safari site verilerini temizlemeyin.
+- Logo, uygulama üst kısmında ve iPhone ana ekranı simgesinde kullanılır.
+- Yayınlandıktan sonra uygulamayı kapatıp yeniden açın. Gerekirse sayfayı yenileyin.
 
-YAYINLAMA (ücretsiz):
-1. github.com adresinde ücretsiz hesap aç / giriş yap.
-2. New repository ile yeni bir repository oluştur; örneğin butik-pasta-stok. Public seç.
-3. Bu klasördeki TÜM dosyaları repository'nin ana dizinine yükle (index.html, app.js, items.json, manifest.webmanifest, sw.js ve ikonlar).
-4. Repository > Settings > Pages > Deploy from a branch > main > /(root) > Save.
-5. GitHub'ın verdiği https://...github.io/... adresini iPhone Safari'de aç.
-6. Safari Paylaş > Ana Ekrana Ekle.
-
-Uygulamada stok kutusuna 0,5 / 0,2 / 1 gibi değerler girip alan dışına dokun. Değişiklik otomatik kaydedilir. Ağırlık ürünlerinde birim kg; adet/paket/kutu ürünlerinde ilgili birim gösterilir.
+Dosyalar: index.html, app.js, items.json, sw.js, manifest.webmanifest,
+icon-192.png, icon-512.png, logo.png

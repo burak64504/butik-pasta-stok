@@ -1,10 +1,10 @@
 {
-  "name": "Butik Pasta Stok Takibi",
-  "short_name": "Pasta Stok",
+  "name": "Elif Butik Pasta - Malzeme Takip Listesi",
+  "short_name": "Elif Stok",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f6f0e7",
-  "theme_color": "#f6f0e7",
+  "background_color": "#f8effb",
+  "theme_color": "#f8effb",
   "icons": [
     {
       "src": "icon-192.png",

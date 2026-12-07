@@ -1,14 +1,5 @@
 [
   {
-    "id": 1,
-    "category": "Kategori",
-    "name": "Malzeme",
-    "stock": 0,
-    "threshold": 0,
-    "unit": "adet",
-    "hasStock": true
-  },
-  {
     "id": 2,
     "category": "Şanti, çikolata ve pastacılık malzemeleri",
     "name": "Hopla sıvı şanti (şekersiz)",
