@@ -1,4 +1,4 @@
-const CACHE='butik-pasta-v11';
+const CACHE='butik-pasta-v12';
 const ASSETS=['./','./index.html','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./logo.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('butik-pasta-')&&key!==CACHE).map(key=>caches.delete(key))))));
