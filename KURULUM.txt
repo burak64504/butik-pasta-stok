@@ -1,14 +1,115 @@
-ELIF BUTIK PASTA - MALZEME TAKIP LISTESI
+ELIF BUTIK PASTA - GELISTIRILMIS MALZEME TAKIP UYGULAMASI
 
-GitHub deposuna bu ZIP'in içindeki dosyaların tamamını yükleyin.
-Aynı isimli dosyaların üzerine yazılmasını onaylayın ve Commit changes yapın.
+GUNCELLEME
+1. ZIP dosyasini acin.
+2. Icinden cikan tum dosyalari mevcut GitHub Pages deposuna yukleyin.
+3. Ayni isimli dosyalarin uzerine yazin ve Commit changes yapin.
+4. Yayindaki uygulamayi yenileyin. Telefonda uygulamayi tamamen kapatip yeniden acin. Gerekirse Safari/Chrome'da sayfayi yenileyin.
 
-ÖNEMLİ:
-- app.js içindeki mevcut localStorage kayıt anahtarı korunmuştur.
-- Ürün listesi ve stok hesaplama mantığı değiştirilmemiştir.
-- iPhone'daki mevcut stok girişlerini silmeyin; Safari site verilerini temizlemeyin.
-- Logo, uygulama üst kısmında ve iPhone ana ekranı simgesinde kullanılır.
-- Yayınlandıktan sonra uygulamayı kapatıp yeniden açın. Gerekirse sayfayı yenileyin.
+EKLENENLER
+- Stok girisi ve malzeme kullanimi hareketleri; tarih, miktar ve notla kayit.
+- Malzeme ekleme, duzenleme ve silme.
+- Kritik seviyedeki urunlerden otomatik alisveris listesi; manuel urun ekleme ve tamamlandi isaretleme.
+- Son 30 gun stok girisi/kullanim ozeti, en cok kullanilan malzemeler ve son hareketler.
+- JSON yedek alma ve yedekten geri yukleme.
+- Opsiyonel Firebase Firestore ile iki telefonda ortak stok ve anlik guncelleme.
 
-Dosyalar: index.html, app.js, items.json, sw.js, manifest.webmanifest,
-icon-192.png, icon-512.png, logo.png
+ONEMLI VERI KORUMA
+- Mevcut stok anahtari (butik-pasta-stock-v1) aynen korunmustur; var olan bu cihazdaki stok degerleri acilista kullanilir.
+- Uygulama dosyalarini guncellemek normalde localStorage kayitlarini silmez. Safari/Chrome site verilerini temizlemeyin ve uygulamayi kaldirip yeniden kurmayin.
+- Ilk is olarak uygulamayi acip Yedek al tusuyla mevcut stoklarinizin yedegini indirin.
+- Yedek yukleme mevcut stok/hareket/alisveris verilerinin uzerine yazar.
+- Eski uygulamadaki kayitli stok miktarlari yeni surumde korunur. Yeni hareket gecmisi, bu surumden sonraki hareketlerle dolmaya baslar.
+
+IKI TELEFONDA ORTAK STOK (FIREBASE KURULUMU)
+Bu ozellik icin bir Firebase projesi gerekir; Firebase hesabi ve proje olusturulmadan cihazlar arasi canli esitleme etkinlesmez.
+
+A. Firebase projesi
+1. https://console.firebase.google.com adresinden bir proje olusturun.
+2. Projede Authentication > Sign-in method bolumunden Anonymous girisini etkinlestirin.
+3. Firestore Database olusturun.
+4. Project settings > General > Your apps bolumunden Web app ekleyin. Firebase'in verdigi apiKey, authDomain, projectId, appId ve varsa diger web config degerlerini alin.
+
+B. Firestore kurallari
+Firestore > Rules bolumune su kurallari ekleyip yayinlayin:
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /sharedStocks/{roomId} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
+
+GUVENLIK NOTU: Bu basit kurulumda Firestore'a giris yapmis anonim kullanicilar, belge kimligini (paylasim kodunu) bilen kullanicilar olarak erisim saglar. Bu nedenle uygulama yapilandirmasini ve uzun, tahmin edilmesi zor paylasim kodunu yalnizca guvendiginiz kisiyle paylasin. Bu yapi hassas veya ticari sir niteligindeki veriler icin kurumsal yetkilendirme yerine gecmez.
+
+C. Iki telefonda baglama
+1. Ilk telefonda uygulamada Ayarlar > Bulut baglantisini ayarla bolumune girin.
+2. Firebase web config degerlerini ilgili alanlara girin.
+3. En az 12 karakterli, tahmin edilmesi zor bir ortak paylasim kodu belirleyin.
+4. Baglan ve esitle tusuna basin.
+5. Ikinci telefonda da ayni Firebase config ve ayni paylasim kodunu girin.
+6. Iki cihaz da internet baglantisiyla ortak veriyi kullanir. Ilk baglantida bulutta daha yeni veri varsa uygulama size hangisini yukleyeceginizi sorar.
+
+Firebase web config degerleri uygulama istemcisi icin tasarlanmistir; guvenlik Firebase Authentication ve Firestore Rules ile saglanmalidir. API anahtarini tek basina gizli sifre gibi dusunmeyin.
+
+DOSYALAR
+index.html, app.js, items.json, sw.js, manifest.webmanifest, icon-192.png, icon-512.png, logo.png
+
+
+YENİ İŞLETME ÖZELLİKLERİ
+- Maliyet: Her malzemeyi düzenleyerek alış fiyatını (seçili stok birimi başına TL) girin. Mevcut stok değeri otomatik hesaplanır.
+- Gelir-Gider: Gelir ve giderleri tarih/kategori/açıklama ile kaydedin; bu ayın toplamları ve net sonucu görüntülenir.
+- Siparişler: Pasta siparişi, müşteri, teslim tarihi, fiyat, kapora ve durum takibi yapılır. Sipariş durumu kart üzerinden sırayla değiştirilebilir.
+- Yedekleme ve Firebase ortak stok eşitlemesi bu yeni kayıtları da kapsar. Eski yedekler içe aktarılabilir; eski yedeklerde bulunmayan yeni bölümler boş başlatılır.
+
+ÖNEMLİ: Mevcut stok anahtarı (butik-pasta-stock-v1) değiştirilmemiştir. Güncelleme aynı web adresi/origin üzerinde yapıldığında cihazdaki mevcut stok kayıtları korunur. Her ihtimale karşı güncellemeden önce Yedek al kullanın.
+
+
+GÜNCELLEME v4 – ALIŞ BELGESİ TARAMA
+- Fatura, e-Arşiv fatura, bilgi fişi ve tedarikçi satış fişi fotoğrafı seçilebilir.
+- Ücretsiz Tesseract OCR Türkçe + İngilizce metin tanıma kullanır; ilk kullanımda dil verisini internetten indirir.
+- OCR satırları taslak olarak hazırlanır. Ürün eşleşmesi, stok birimi ve miktar kullanıcı tarafından kontrol edilmeden stok değişmez.
+- Aynı fotoğraf dosyası SHA-256 özetiyle ikinci kez stok girişine karşı kontrol edilir.
+- Belge toplamı seçilirse ve gider kutusu işaretliyse Gelir-Gider bölümüne malzeme gideri eklenir.
+- SKT/son kullanma tarihi takibi arayüzden ve uygulama kodundan çıkarılmıştır.
+- Fotoğraflardan otomatik ekleme yapılmaz; yalnızca uygulama içinden kullanıcı onayıyla stok girişi gerçekleşir.
+
+
+V5 GÜNCELLEMESİ – 1. AŞAMA
+- Alışlar sekmesinde kaydedilen alış belgeleri tedarikçi, belge türü, tarih, toplam ve ürün satırlarıyla görüntülenir.
+- Belge ürünleri yalnızca mevcut malzeme adıyla tam eşleşirse otomatik önerilir; benzer isimli ürünler otomatik seçilmez. Her satır kullanıcı onayı gerektirir.
+- Alış belgesiyle stok girişi yapıldığında birim maliyet, mevcut stok maliyeti ile yeni alış maliyetinin ağırlıklı ortalaması olarak güncellenir.
+- Alış kayıtları mevcut yerel depolama anahtarlarıyla korunur ve yedekleme / Firebase eşitleme verisine dahildir.
+
+
+V6 GÜNCELLEMESİ – REÇETE, ÜRETİM VE TAHSİLAT
+- Reçeteler bölümünde pasta reçetesi oluşturulabilir; stok malzemeleri ve miktarları seçilir.
+- kg/gr ve litre/ml dönüşümleri maliyet hesabında desteklenir. Diğer birimlerde yanlış dönüşüm yapılmaması için aynı birim zorunludur.
+- Reçete maliyeti, stok kartlarında girilen birim maliyetlerden hesaplanır; ek işçilik/dekor maliyeti ayrıca eklenebilir. Birim maliyeti girilmemiş malzeme gerçek maliyet hesabına dahil edilemez.
+- Reçete kaydetmek stok düşürmez. Üretim kaydı ancak kullanıcı onayıyla stok düşer; stok yeterliliği kontrol edilir ve hareket geçmişine yazılır.
+- Sipariş kartında alınan tahsilatlar ayrı ayrı Gelir-Gider kaydına eklenebilir; sipariş tutarını aşan ödeme kaydı engellenir. Kapora alanı bilgi amaçlıdır; otomatik gelir kaydı oluşturmaz.
+- Reçeteler ve üretim kayıtları yedek dosyasına ve Firebase ortak veri paketine dahildir.
+- Başlangıç stoklarına dönme işlemi artık iki aşamalı onay ve SIFIRLA metnini gerektirir.
+- Uygulama önbellek sürümü v9 olarak yenilenmiştir.
+
+TEST SINIRLARI
+- OCR satır tanıma belge tasarımına, fotoğraf netliğine ve yazı tipine göre değişebilir; stok girişi öncesi satırlar mutlaka elle kontrol edilmelidir.
+- Reçete maliyeti, malzeme birim fiyatları girildiği ölçüde doğrudur; işçilik, elektrik, ambalaj ve fire maliyetleri ayrıca ek maliyet olarak girilmelidir.
+- Cihazlar arası canlı eşitleme için Firebase yapılandırması her iki cihazda da yapılmalıdır. Yerel tarayıcı kayıtları kendiliğinden diğer telefona taşınmaz.
+
+
+V7 – SON BÜTÜNLEŞTİRME VE GÜVENLİK DÜZELTMELERİ
+- Alış belgesindeki kg/gr ve litre/ml miktarları stok kartının birimine güvenli biçimde dönüştürülür; birim uyuşmazsa satır stok girişine alınmaz. Alış birim maliyeti dönüştürülmüş stok miktarına göre hesaplanır.
+- Otomatik alışveriş listesi, kritik stok miktarı değiştiğinde hedef miktarı yeniler; ürün kritik seviyeden çıktığında otomatik satır kaldırılır. Elle eklenen satırlar korunur.
+- Yedek içe aktarmada stok kayıtları temel alanlar ve negatif olmayan miktar açısından kontrol edilir; yükleme sonrası tüm ekranlar yenilenir ve yapılandırılmış buluta gönderilir.
+- Raporlara bu ay gelir/gider özeti, aktif sipariş ve üretim adedi eklendi.
+- Üretim geçmişinde reçete çalışma sayısı ve maliyetin bilinmediği durum açıkça gösterilir.
+- Sipariş kaporası bilgi alanı olarak açıklığa kavuşturuldu; gerçek tahsilatın ayrıca ödeme kaydı olarak girilmesi gerekir. İptal edilen siparişe yeni tahsilat eklenemez.
+- Servis çalışanı önbelleği v10'a yükseltildi.
+
+TEST SINIRLARI VE KULLANIM NOTLARI
+- Bu paket için JavaScript sözdizimi, HTML kimlik bağlantıları, birim dönüşümü, ZIP bütünlüğü ve statik kaynak kontrolleri yapılır. Gerçek faturaların OCR başarısı ve Firebase ile iki cihazlı canlı eşitleme ancak kullanıcıya ait gerçek belge, Firebase projesi ve iki cihazla doğrulanabilir.
+- Firebase eşitlemesi tüm veri paketini paylaşım belgesine yazar. Aynı anda iki cihazda yoğun düzenleme yapılırsa son yazan cihazın verisi diğer değişiklikleri ezebilir; eşzamanlı çok kullanıcılı işlem kilidi/çatışma birleştirme bu sürümde garanti edilmez.
+- Yerel kayıtlar her cihazın tarayıcısında ayrıdır. Ortak veri için Firebase yapılandırması iki cihazda da yapılmalı ve yedek alınmalıdır.
