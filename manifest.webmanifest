@@ -3,8 +3,8 @@
   "short_name": "Pasta Stok",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f7f3ed",
-  "theme_color": "#f7f3ed",
+  "background_color": "#f6f0e7",
+  "theme_color": "#f6f0e7",
   "icons": [
     {
       "src": "icon-192.png",

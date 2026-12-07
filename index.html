@@ -1,4 +1,66 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f7f3ed"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Butik Pasta Stok"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Butik Pasta Stok</title><style>
-:root{--bg:#f7f3ed;--card:#fff;--ink:#29231f;--muted:#82776e;--line:#ece4dc;--accent:#8c5c49;--red:#b83b35;--green:#28734d;--gold:#d7b88c}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom))}.wrap{max-width:720px;margin:auto;padding:18px 15px}.top{display:flex;justify-content:space-between;align-items:center;margin:6px 0 18px}.brand{font-size:22px;font-weight:800;letter-spacing:-.5px}.sub{font-size:12px;color:var(--muted);margin-top:3px}.pill{font-size:11px;padding:7px 10px;background:#efe5dc;border-radius:30px;color:#79513e}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:16px}.stat{background:var(--card);padding:14px 12px;border:1px solid var(--line);border-radius:16px}.num{font-size:25px;font-weight:800}.lab{font-size:11px;color:var(--muted);margin-top:3px}.toolbar{display:flex;gap:8px;margin:14px 0}.search{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;font-size:15px}.filter{border:1px solid var(--line);border-radius:12px;padding:0 10px;background:#fff;color:var(--ink)}.section{font-weight:750;font-size:14px;margin:22px 2px 9px}.item{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:9px}.itemtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.name{font-weight:700;font-size:15px}.cat{font-size:11px;color:var(--muted);margin-top:3px}.status{font-size:10px;font-weight:800;border-radius:30px;padding:6px 8px;white-space:nowrap}.critical{background:#fbe8e6;color:var(--red)}.ok{background:#e7f3eb;color:var(--green)}.missing{background:#f2eee9;color:#78685b}.editrow{display:flex;align-items:center;gap:9px;margin-top:12px}.editrow label{font-size:12px;color:var(--muted);white-space:nowrap}.qty{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px 9px;font-size:16px;font-weight:650;background:#fff;color:var(--ink)}.unit{font-size:12px;color:var(--muted);min-width:35px}.threshold{font-size:11px;color:var(--muted);margin-top:8px}.foot{color:var(--muted);font-size:11px;line-height:1.5;margin:20px 3px}.empty{text-align:center;padding:30px;color:var(--muted)}button{font:inherit}.reset{background:transparent;border:0;color:var(--accent);font-size:12px;padding:8px}.savehint{font-size:11px;color:var(--muted);text-align:center;margin-top:12px}
-</style></head><body><div class="wrap"><header class="top"><div><div class="brand">Butik Pasta <span style="color:var(--accent)">Stok</span></div><div class="sub">Malzemelerini kolayca takip et</div></div><span class="pill">iPhone stok defteri</span></header><section class="stats"><div class="stat"><div class="num" id="total">0</div><div class="lab">Toplam ürün</div></div><div class="stat"><div class="num" id="critical" style="color:var(--red)">0</div><div class="lab">Kritik stok</div></div><div class="stat"><div class="num" id="enough" style="color:var(--green)">0</div><div class="lab">Yeterli stok</div></div></section><div class="toolbar"><input class="search" id="search" placeholder="Malzeme ara…"><select class="filter" id="filter"><option value="all">Tümü</option><option value="critical">Kritik</option><option value="ok">Yeterli</option></select></div><main id="list"></main><div class="foot">Giriş şekli: Ağırlık bazlı ürünlerde 0,5 = 500 gr, 0,2 = 200 gr, 1 = 1 kg. Adet/paket/kutu bazlı ürünlerde 1 = 1 birim. Değişiklikler bu iPhone'da saklanır; Excel dosyanla senkronize edilmez.</div><div class="savehint">Değişiklikler otomatik kaydedilir.</div><div style="text-align:center"><button class="reset" id="reset">Başlangıç stoklarına dön</button></div></div><script src="app.js"></script></body></html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f0e7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Butik Pasta Stok">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Butik Pasta Stok</title>
+<style>
+:root{--bg:#f6f0e7;--paper:#fffdf9;--ink:#332b25;--muted:#8c7d70;--line:#eadfD1;--accent:#a77c4f;--accent-dark:#765438;--gold:#c6a477;--red:#a9443e;--green:#52765d;--shadow:0 8px 24px rgba(83,61,39,.055)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#fffaf2 0,#f6f0e7 48%,#f3ece2 100%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 calc(28px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:auto;padding:20px 16px 28px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:7px 2px 22px}
+.brandline{display:flex;align-items:center;gap:11px}.brandmark{width:43px;height:43px;border-radius:15px;background:linear-gradient(145deg,#d9c09e,#b58c60);display:grid;place-items:center;color:white;font-size:23px;box-shadow:0 5px 13px rgba(139,100,61,.2)}
+.brand{font-family:Georgia,"Times New Roman",serif;font-size:25px;font-weight:700;letter-spacing:-.6px;line-height:1.05}.brand span{color:var(--accent)}
+.sub{font-size:11px;letter-spacing:.45px;color:var(--muted);margin-top:5px}
+.pill{font-size:10px;letter-spacing:.5px;text-transform:uppercase;padding:8px 10px;background:#efe4d4;border:1px solid #e5d4bd;border-radius:30px;color:var(--accent-dark);white-space:nowrap;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.stat{position:relative;overflow:hidden;background:rgba(255,253,249,.92);padding:15px 13px 14px;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.stat:after{content:"";position:absolute;width:42px;height:42px;border-radius:50%;right:-15px;top:-16px;background:rgba(198,164,119,.12)}
+.num{font-family:Georgia,"Times New Roman",serif;font-size:29px;font-weight:700;line-height:1.1;color:var(--accent-dark)}
+.lab{font-size:10px;color:var(--muted);margin-top:6px;line-height:1.25}
+.toolbar{display:flex;gap:9px;margin:18px 0 17px}
+.search{flex:1;min-width:0;border:1px solid var(--line);border-radius:13px;padding:13px 14px;background:var(--paper);font-size:15px;color:var(--ink);outline:none;box-shadow:0 3px 10px rgba(83,61,39,.025)}.search:focus,.filter:focus,.qty:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(198,164,119,.14);outline:none}
+.filter{border:1px solid var(--line);border-radius:13px;padding:0 12px;background:var(--paper);color:var(--ink);font-size:13px}
+.section{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:17px;margin:25px 3px 11px;color:var(--accent-dark);letter-spacing:.05px}
+.item{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:10px;box-shadow:var(--shadow)}
+.itemtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.name{font-weight:700;font-size:15px;letter-spacing:-.15px}.cat{font-size:11px;color:var(--muted);margin-top:4px}
+.status{font-size:9px;font-weight:800;letter-spacing:.45px;border-radius:30px;padding:7px 9px;white-space:nowrap}
+.critical{background:#f8e9e5;color:var(--red)}.ok{background:#eaf1e9;color:var(--green)}.missing{background:#f0ebe4;color:#78685b}
+.editrow{display:flex;align-items:center;gap:9px;margin-top:13px}.editrow label{font-size:11px;color:var(--muted);white-space:nowrap}
+.qty{width:100%;min-width:0;border:1px solid var(--line);border-radius:11px;padding:11px 10px;font-size:16px;font-weight:650;background:#fff;color:var(--ink)}.unit{font-size:12px;color:var(--muted);min-width:35px}
+.threshold{font-size:10px;color:var(--muted);margin-top:8px}
+.foot{background:rgba(255,253,249,.7);border:1px solid var(--line);border-radius:14px;padding:13px 14px;color:var(--muted);font-size:10px;line-height:1.6;margin:22px 1px 0}
+.empty{text-align:center;padding:30px;color:var(--muted);background:var(--paper);border-radius:16px;border:1px solid var(--line)}
+button{font:inherit}.reset{background:transparent;border:1px solid #e2d3c1;border-radius:30px;color:var(--accent-dark);font-size:11px;padding:9px 15px;margin-top:14px}.reset:active{background:#efe4d4}
+.savehint{font-size:10px;color:var(--muted);text-align:center;margin-top:14px}
+@media(max-width:380px){.wrap{padding-left:12px;padding-right:12px}.brand{font-size:22px}.pill{font-size:9px;padding:7px 8px}.stat{padding:13px 10px}.num{font-size:25px}.lab{font-size:9px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brandline"><div class="brandmark" aria-hidden="true">✧</div><div><div class="brand">Butik Pasta <span>Stok</span></div><div class="sub">ÖZENLE HAZIRLANAN HER PASTANIN ARKASINDA</div></div></div>
+  <span class="pill">Stok defteri</span>
+</header>
+<section class="stats">
+  <div class="stat"><div class="num" id="total">0</div><div class="lab">Toplam ürün</div></div>
+  <div class="stat"><div class="num" id="critical" style="color:var(--red)">0</div><div class="lab">Kritik stok</div></div>
+  <div class="stat"><div class="num" id="enough" style="color:var(--green)">0</div><div class="lab">Yeterli stok</div></div>
+</section>
+<div class="toolbar"><input class="search" id="search" placeholder="Malzeme ara…"><select class="filter" id="filter"><option value="all">Tümü</option><option value="critical">Kritik</option><option value="ok">Yeterli</option></select></div>
+<main id="list"></main>
+<div class="foot">Giriş şekli: Ağırlık bazlı ürünlerde 0,5 = 500 gr, 0,2 = 200 gr, 1 = 1 kg. Adet/paket/kutu bazlı ürünlerde 1 = 1 birim. Değişiklikler bu iPhone'da saklanır; Excel dosyanla senkronize edilmez.</div>
+<div class="savehint">Değişiklikler otomatik kaydedilir.</div>
+<div style="text-align:center"><button class="reset" id="reset">Başlangıç stoklarına dön</button></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
