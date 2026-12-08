@@ -87,12 +87,28 @@ function findProduct(name){let n=norm(name);if(!n)return null;let preferred=n.in
 function unitKey(u){u=norm(u);return ({ad:'adet',adet:'adet',kg:'kg',gr:'gr',g:'gr',lt:'litre',litre:'litre',ml:'ml',paket:'paket',kutu:'kutu',koli:'koli'})[u]||u}
 function sameUnit(a,b){return unitKey(a)===unitKey(b)}
 function unitFactor(from,to){let a=unitKey(from),b=unitKey(to);if(a===b)return 1;const mass={kg:1000,gr:1,g:1},volume={litre:1000,ml:1};if(mass[a]!==undefined&&mass[b]!==undefined)return mass[a]/mass[b];if(volume[a]!==undefined&&volume[b]!==undefined)return volume[a]/volume[b];return null;}
-function parsePurchaseLines(text){let out=[];for(let raw of text.split(/\n+/)){let line=raw.replace(/[|]/g,' ').replace(/\s+/g,' ').trim();if(line.length<5)continue;if(/TOPLAM|KDV|İSKONTO|ISKONTO|ÖDENECEK|DÖVİZ|FATURA NO|MAL HİZMET ADI|MİKTAR|BİRİM FİYAT|BİLGİ FİŞİ|NİHAİ TÜKETİCİ|E-ARŞİV/i.test(line))continue;
- let m=line.match(/^(.*?)\s+(\d+(?:[.,]\d+)?)\s*(ADET|AD|KG|GR|G|LİTRE|LT|ML|PAKET|KUTU|KOLİ)?\s+(\d[\d.,]*)\s+(\d[\d.,]*)\s*₺?$/i);
- if(!m)m=line.match(/^(.*?)\s+(\d+(?:[.,]\d+)?)\s*(KG|GR|G|ADET|AD|PAKET|KUTU|KOLİ|LT|LİTRE|ML)\s+(?:x\s*)?(\d[\d.,]*)\s*(?:TL|₺)?\s+(\d[\d.,]*)/i);if(!m)continue;
- let name=m[1].replace(/^[A-Z0-9]*[-.][A-Z0-9.\\-]*\s+/,'').replace(/\s+(?:TL|₺)$/i,'').trim(),qty=parseTRMoney(m[2]),unit=(m[3]||'').toLocaleLowerCase('tr-TR'),unitPrice=parseTRMoney(m[4]),lineTotal=parseTRMoney(m[5]);if(!name||!Number.isFinite(qty)||qty<=0||!Number.isFinite(lineTotal)||lineTotal<=0)continue;
- let product=findProduct(name);if(!unit)unit=(product?.unit||'adet').toLocaleLowerCase('tr-TR');let factor=product?unitFactor(unit,product.unit):null,compatible=!!product&&factor!==null;out.push({id:Date.now()+Math.random(),rawName:name,name,qty,stockQty:compatible?qty*factor:0,stockQtyManual:false,unit,unitPrice,lineTotal,productId:product?.id||'',include:compatible,confidence:!product?'Eşleşme bulunamadı':compatible?(sameUnit(unit,product.unit)?'Otomatik eşleşme':'Birim dönüştürüldü: '+unit+' → '+product.unit):'Uyumsuz birim: belge '+unit+', stok '+product.unit});
- }return out;}
+function parsePurchaseLines(text){
+ let out=[];
+ const units='ADET|AD|KG|GR|G|LİTRE|LT|ML|PAKET|KUTU|KOLİ|KOLI';
+ for(let raw of String(text||'').split(/\n+/)){
+  let line=raw.replace(/[|]/g,' ').replace(/\s+/g,' ').trim();
+  if(line.length<8||/TOPLAM|KDV|İSKONTO|ISKONTO|ÖDENECEK|DÖVİZ|FATURA NO|MAL HİZMET ADI|MİKTAR|BİRİM FİYAT|BİLGİ FİŞİ|NİHAİ TÜKETİCİ|E-ARŞİV|VERGİLER DAHİL|HESAPLANAN/i.test(line))continue;
+  // Satırın sonunda fiyat, KDV ve tutar bulunur. KDV oranı hem arada hem sonda olabilir.
+  let m=line.match(new RegExp('^(.*?)\\\\s+(\\\\d+(?:[.,]\\\\d+)?)\\\\s*('+units+')\\\\s+([\\\\d.,]+)\\\\s*(?:TL|₺)?\\\\s+(?:(?:%\\\\s*)?\\\\d+(?:[.,]\\\\d+)?\\\\s+)?([\\\\d.,]+)\\\\s*(?:TL|₺)?(?:\\\\s+%?\\\\s*\\\\d+(?:[.,]\\\\d+)?)?$','i'));
+  if(!m)continue;
+  let rawName=m[1].replace(/^[A-Z0-9]+(?:[-.][A-Z0-9.:-]+)*\\s+/i,'').trim();
+  let qty=parseTRMoney(m[2]),unit=m[3].toLocaleLowerCase('tr-TR'),unitPrice=parseTRMoney(m[4]),lineTotal=parseTRMoney(m[5]);
+  if(!rawName||!Number.isFinite(qty)||qty<=0||!Number.isFinite(lineTotal)||lineTotal<=0)continue;
+  let product=findProduct(rawName);
+  // Renk belirtilmeden gelen şeker hamuru / gıda boyası satırları yanlış renge bağlanmaz.
+  const n=norm(rawName);
+  if(/seker hamuru|pasta susleme|fondant/.test(n)&&!/beyaz|siyah|kirmizi|mavi|sari|yesil|pembe|kahverengi|turuncu/.test(n))product=null;
+  if(/gida boyasi|jel boya/.test(n)&&!/beyaz|siyah|kirmizi|mavi|sari|yesil|pembe|mor|kahverengi|lacivert|turuncu/.test(n))product=null;
+  let factor=product?unitFactor(unit,product.unit):null,compatible=!!product&&factor!==null;
+  out.push({id:Date.now()+Math.random(),rawName,name:rawName,qty,stockQty:compatible?qty*factor:0,stockQtyManual:false,unit,unitPrice,lineTotal,productId:product?.id||'',include:compatible,confidence:!product?'Eşleşme bulunamadı – manuel seç':compatible?(sameUnit(unit,product.unit)?'Otomatik eşleşme – kontrol et':'Birim dönüştürüldü: '+unit+' → '+product.unit):'Uyumsuz birim: belge '+unit+', stok '+product.unit});
+ }
+ return out;
+}
 $('readInvoiceBtn').onclick=async()=>{let f=$('invoiceFile').files[0];if(!f)return toast('Önce belge fotoğrafı seç.');if(!window.Tesseract){try{await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js')}catch(e){return toast('OCR kütüphanesi yüklenemedi. İnternet bağlantısını kontrol et.')}}let worker=null;try{$('ocrStatus').textContent='Türkçe OCR hazırlanıyor…';worker=await Tesseract.createWorker('tur+eng');$('ocrStatus').textContent='Belge okunuyor…';let result=await worker.recognize(f);$('ocrText').value=result.data.text||'';$('ocrStatus').textContent='Okuma tamamlandı. Ürünler otomatik eşleştiriliyor…';invoiceRows=parsePurchaseLines($('ocrText').value);drawInvoiceRows();$('ocrStatus').textContent=invoiceRows.length?invoiceRows.length+' ürün satırı bulundu. Eşleşmeleri ve miktarları kontrol edip onayla.':'Ürün satırları otomatik bulunamadı. Metni kontrol edip Satırları Hazırla düğmesini kullan.';if(/E-?ARŞİV\s*FATURA/i.test($('ocrText').value))$('purchaseDocType').value='e-Arşiv fatura';else if(/BİLGİ\s*FİŞİ/i.test($('ocrText').value))$('purchaseDocType').value='Bilgi fişi';let dateMatch=$('ocrText').value.match(/(\d{2})[./-](\d{2})[./-](\d{4})/);if(dateMatch)$('invoiceDate').value=`${dateMatch[3]}-${dateMatch[2]}-${dateMatch[1]}`;let totalMatch=$('ocrText').value.match(/(?:TL\s*Toplam|Ödenecek Tutar|Genel Toplam|Toplam Tutar)\s*[:：]?\s*([\d.]+,\d{2})/i);if(totalMatch)$('invoiceTotal').value=parseTRMoney(totalMatch[1]);}catch(err){$('ocrStatus').textContent='Okuma başarısız: '+err.message;}finally{if(worker)try{await worker.terminate()}catch{}}}
 $('parseInvoiceBtn').onclick=()=>{invoiceRows=parsePurchaseLines($('ocrText').value);drawInvoiceRows();if(!invoiceRows.length)toast('Otomatik satır bulunamadı. Metni düzeltip tekrar dene.');};
 function drawInvoiceRows(){
