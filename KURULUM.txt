@@ -113,3 +113,32 @@ TEST SINIRLARI VE KULLANIM NOTLARI
 - Bu paket için JavaScript sözdizimi, HTML kimlik bağlantıları, birim dönüşümü, ZIP bütünlüğü ve statik kaynak kontrolleri yapılır. Gerçek faturaların OCR başarısı ve Firebase ile iki cihazlı canlı eşitleme ancak kullanıcıya ait gerçek belge, Firebase projesi ve iki cihazla doğrulanabilir.
 - Firebase eşitlemesi tüm veri paketini paylaşım belgesine yazar. Aynı anda iki cihazda yoğun düzenleme yapılırsa son yazan cihazın verisi diğer değişiklikleri ezebilir; eşzamanlı çok kullanıcılı işlem kilidi/çatışma birleştirme bu sürümde garanti edilmez.
 - Yerel kayıtlar her cihazın tarayıcısında ayrıdır. Ortak veri için Firebase yapılandırması iki cihazda da yapılmalı ve yedek alınmalıdır.
+
+
+V8 - SIPARIS, MALİYET, OCR VE BİLDİRİM GÜNCELLEMESİ
+- Stok düzenleme penceresindeki ürün kimliği düzeltildi; kritik stok seviyesi ve birim maliyet düzenlenebilir.
+- Fatura OCR kitaplığı ilk açılışta yüklenmez; yalnızca Fatura Tara kullanıldığında yüklenir. Uygulama daha hızlı açılır.
+- OCR satırları otomatik ayrıştırılır, mevcut ürünlerle isim/alias benzerliği üzerinden eşleştirilir ve stok birimine göre miktar dönüştürülür. Eşleşmeler ve miktarlar kullanıcı tarafından son kez kontrol edilip onaylanmadan stok değişmez. OCR başarısı belge fotoğrafının netliğine ve fatura biçimine bağlıdır.
+- Şeker hamuru ve gıda boyası listelerinde renk adının yanında ürün türü de gösterilir; stok kartları daha kompakt hale getirildi.
+- Son stok hareketleri yalnızca son 4 gün için tutulur. Daha eski hareketler uygulama açıldığında otomatik temizlenir.
+- Maliyet ekranında her ürünün birim alış fiyatı doğrudan girilebilir. Manuel stok alımında toplam alış bedeli istenir ve gider kaydı oluşturulur.
+- Sipariş ekranı eklendi. Sipariş teslim tarihinden iki gün önce pandispanya hazırlık hatırlatması gösterilir. Kapora ve sonradan girilen ödemeler otomatik olarak Gelir-Gider'e gelir kaydı oluşturur.
+- Sipariş formunda Enter tuşu bir sonraki alana geçer; sipariş yalnızca Siparişi Kaydet düğmesiyle kaydedilir.
+- Siparişler, maliyetler, finans ve bildirim bilgileri JSON yedeğine ve Firebase ortak veri paketine dahildir.
+
+TELEFON BİLDİRİMLERİ - FIREBASE CLOUD MESSAGING
+Uygulama açıkken tarayıcı bildirimi, bildirim izni verildiğinde çalışabilir. Uygulama kapalıyken / arka plandayken telefon bildirimi göndermek için aşağıdaki Firebase adımları da gerekir:
+1. Firebase projesinde Authentication (Anonymous) ve Firestore kurulumunu önceki bölümdeki gibi tamamlayın.
+2. Firebase Console > Project settings > Cloud Messaging > Web Push certificates bölümünden VAPID key pair oluşturun.
+3. Uygulamada Ayarlar > Bulut bağlantısını ayarla ekranına girin. Mevcut Firebase web yapılandırmasını ve aynı paylaşım kodunu koruyun; Web Push VAPID anahtarını da yeni alana yapıştırıp kaydedin.
+4. Telefonda Siparişler ekranından Bildirimleri aç düğmesine basıp izin verin. Bildirim alacak her telefonda bu işlem yapılmalıdır.
+5. Proje kökünde Firebase CLI ile oturum açın ve projeyi seçin: firebase login, firebase use --add.
+6. functions klasöründe bağımlılıkları yükleyin: cd functions && npm install
+7. Proje köküne dönüp kuralları ve zamanlanmış işlevi yayınlayın: firebase deploy --only firestore:rules,functions
+8. Zamanlanmış işlev her 15 dakikada bir siparişleri kontrol eder; teslim tarihinden iki gün önce ilgili cihazlara pandispanya hatırlatması yollar. Aynı sipariş için aynı tarihte yinelenen bildirim gönderilmez.
+
+ÖNEMLİ TEKNİK NOTLAR
+- Zamanlanmış Cloud Function / Cloud Scheduler kullanımı için Firebase projesinin faturalandırma planı ve Google Cloud Scheduler gereksinimleri karşılanmalıdır; bu adım ayrıca onaylanıp birlikte yapılacaktır.
+- iPhone'da web push için uygulamanın Ana Ekran'a eklenmiş olması ve iOS'un web bildirim desteği gerekir. Android ve masaüstünde tarayıcı/PWA izinleri işletim sistemine bağlıdır.
+- Uygulama simgesindeki sayı rozeti yalnızca destekleyen tarayıcı ve işletim sistemlerinde görünür; bildirim izni ve PWA kurulumu gerektirebilir.
+- Firebase Cloud Messaging kurulumu henüz kullanıcı projesinde etkinleştirilmiş değildir. VAPID anahtarı ve proje dağıtımı yapılmadan arka plan bildirimi gönderilemez.
