@@ -25,6 +25,11 @@ OTOMATIK ESITLEME (v9.1)
 - Uygulama acikken diger telefonun degisikligi anlik gelir ("Yeni siparis: ..." bildirimi cikar); uygulama arka plandan acilinca da yeniden kontrol edilir.
 - Kapali bir uygulama kendi kendine kod calistiramaz; ancak siparis buluta yazildigi icin es acildiginda aninda gorunur, 2 gun kala bildirimi ise sunucu (Cloud Function) gonderir ve esin uygulamasini acmasi gerekmez.
 
+V9.4
+- Ustteki logo artik kaydirdikca akici sekilde sola kayar ve kuculur (ani sicrama yok).
+- Yeni siparis bildirimi, siparisin kucuk bir kopyasini da tasir. Esin uygulamasi kapaliyken telefonun servis calisani bu kopyayi cihaza kaydeder; uygulama acilinca siparis aninda listede olur (bulut baglantisini beklemez).
+- Not: iPhone/Android, kapali bir uygulamanin kendi kendine calismasina izin vermez; arka planda calisabilen tek yol push bildirimidir. Bunun icin Cloud Function yayinlanmis ve telefonlar bildirime kayitli olmalidir.
+
 V9.3 - BILDIRIM KONTROLU
 - Siparisler ekraninda "Bildirimi kontrol et" (izin, kayit, bulutta kac telefon var) ve "Test bildirimi gonder" dugmeleri eklendi.
 - Eski surumde kayit olmus telefonlar da artik "Yeni siparis" bildirimi alir (cihaz kimligi olmasa da).
