@@ -89,19 +89,15 @@ function sameUnit(a,b){return unitKey(a)===unitKey(b)}
 function unitFactor(from,to){let a=unitKey(from),b=unitKey(to);if(a===b)return 1;const mass={kg:1000,gr:1,g:1},volume={litre:1000,ml:1};if(mass[a]!==undefined&&mass[b]!==undefined)return mass[a]/mass[b];if(volume[a]!==undefined&&volume[b]!==undefined)return volume[a]/volume[b];return null;}
 function parsePurchaseLines(text){
  let out=[];
- const units='ADET|AD|KG|GR|G|LİTRE|LT|ML|PAKET|KUTU|KOLİ|KOLI';
+ const rowPattern=/^(.*?)\s+(\d+(?:[.,]\d+)?)\s*(ADET|AD|KG|GR|G|LİTRE|LT|ML|PAKET|KUTU|KOLİ|KOLI)\s+([\d.,]+)\s*(?:TL|₺)?\s+(?:(?:%\s*)?\d+(?:[.,]\d+)?\s+)?([\d.,]+)\s*(?:TL|₺)?(?:\s+%?\s*\d+(?:[.,]\d+)?)?$/i;
  for(let raw of String(text||'').split(/\n+/)){
   let line=raw.replace(/[|]/g,' ').replace(/\s+/g,' ').trim();
   if(line.length<8||/TOPLAM|KDV|İSKONTO|ISKONTO|ÖDENECEK|DÖVİZ|FATURA NO|MAL HİZMET ADI|MİKTAR|BİRİM FİYAT|BİLGİ FİŞİ|NİHAİ TÜKETİCİ|E-ARŞİV|VERGİLER DAHİL|HESAPLANAN/i.test(line))continue;
-  // Satırın sonunda fiyat, KDV ve tutar bulunur. KDV oranı hem arada hem sonda olabilir.
-  let m=line.match(new RegExp('^(.*?)\\s+(\\d+(?:[.,]\\d+)?)\\s*('+units+')\\s+([\\d.,]+)\\s*(?:TL|₺)?\\s+(?:(?:%\\s*)?\\d+(?:[.,]\\d+)?\\s+)?([\\d.,]+)\\s*(?:TL|₺)?(?:\\s+%?\\s*\\d+(?:[.,]\\d+)?)?
-  if(!m)continue;
-  let rawName=m[1].replace(/^[A-Z0-9]+(?:[-.][A-Z0-9.:-]+)*\\s+/i,'').trim();
+  let m=line.match(rowPattern);if(!m)continue;
+  let rawName=m[1].replace(/^[A-Z0-9]+(?:[-.][A-Z0-9.:-]+)*\s+/i,'').trim();
   let qty=parseTRMoney(m[2]),unit=m[3].toLocaleLowerCase('tr-TR'),unitPrice=parseTRMoney(m[4]),lineTotal=parseTRMoney(m[5]);
   if(!rawName||!Number.isFinite(qty)||qty<=0||!Number.isFinite(lineTotal)||lineTotal<=0)continue;
-  let product=findProduct(rawName);
-  // Renk belirtilmeden gelen şeker hamuru / gıda boyası satırları yanlış renge bağlanmaz.
-  const n=norm(rawName);
+  let product=findProduct(rawName),n=norm(rawName);
   if(/seker hamuru|pasta susleme|fondant/.test(n)&&!/beyaz|siyah|kirmizi|mavi|sari|yesil|pembe|kahverengi|turuncu/.test(n))product=null;
   if(/gida boyasi|jel boya/.test(n)&&!/beyaz|siyah|kirmizi|mavi|sari|yesil|pembe|mor|kahverengi|lacivert|turuncu/.test(n))product=null;
   let factor=product?unitFactor(unit,product.unit):null,compatible=!!product&&factor!==null;
