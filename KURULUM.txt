@@ -25,11 +25,16 @@ OTOMATIK ESITLEME (v9.1)
 - Uygulama acikken diger telefonun degisikligi anlik gelir ("Yeni siparis: ..." bildirimi cikar); uygulama arka plandan acilinca da yeniden kontrol edilir.
 - Kapali bir uygulama kendi kendine kod calistiramaz; ancak siparis buluta yazildigi icin es acildiginda aninda gorunur, 2 gun kala bildirimi ise sunucu (Cloud Function) gonderir ve esin uygulamasini acmasi gerekmez.
 
+V9.3 - BILDIRIM KONTROLU
+- Siparisler ekraninda "Bildirimi kontrol et" (izin, kayit, bulutta kac telefon var) ve "Test bildirimi gonder" dugmeleri eklendi.
+- Eski surumde kayit olmus telefonlar da artik "Yeni siparis" bildirimi alir (cihaz kimligi olmasa da).
+- Cloud Function loglari: Firebase Console > Functions > Logs.
+
 V9.2
 - Alisveris sekmesi ve ozelligi kaldirildi.
 - Siparis/odeme kaydedilince bulut ANINDA guncellenir; ekranda "Buluta kaydedildi, esinize iletildi" veya "gonderilemedi, internet gelince otomatik denenecek" yazar. Gonderilemeyen kayit internet gelince, uygulama arka plana alinirken ve her 30 saniyede otomatik tekrar denenir. Siparisler ekraninin ustunde durum seridi vardir.
 - Yeni: Siparisi giren telefon HARIC diger telefona, uygulamasi kapali olsa bile "Yeni siparis eklendi: musteri - pasta - teslim tarihi" bildirimi gider (Cloud Function: notifyNewOrder). Bunun icin her telefonda bir kez "Bildirimleri ac" yapilmis olmali.
-- Cloud Function bolgesi Firestore konumuyla uyumlu olmali (varsayilan europe-west1). Firestore baska bolgedeyse functions/index.js icindeki region degerini ona gore degistirin.
+- Cloud Function bolgesi Firestore konumuyla uyumlu olmali (simdi europe-west3 / Frankfurt). Firestore baska bolgedeyse functions/index.js icindeki region degerini ona gore degistirin.
 
 ESIN TELEFONUNDA BILDIRIM ICIN (BIR KEZ)
 1. Esin telefonunda ayni Firebase ayarlari + ayni paylasim kodu + VAPID anahtari girilmis olmali.

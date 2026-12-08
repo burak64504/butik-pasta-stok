@@ -2,7 +2,7 @@
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const admin = require("firebase-admin");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
-const { istanbulNow, buildMessage, selectDue, newOrders, otherDeviceTokens, newOrderMessage } = require("./lib");
+const { istanbulNow, buildMessage, selectDue, newOrders, otherDeviceTokens, allTokens, isNewTest, newOrderMessage } = require("./lib");
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -57,24 +57,38 @@ exports.sendCakePrepReminders = onSchedule({
 });
 
 // Siparişi giren telefon hariç diğer telefona, uygulaması kapalı olsa da anında "Yeni sipariş" bildirimi gider.
-// Not: region, Firestore veritabanı konumuyla uyumlu olmalıdır (Avrupa veritabanı için europe-west1).
+// Not: region, Firestore veritabanı konumuyla uyumlu olmalıdır (burada Frankfurt = europe-west3).
 exports.notifyNewOrder = onDocumentWritten({
   document: "sharedStocks/{roomId}",
-  region: "europe-west1"
+  region: "europe-west3" // Firestore veritabanı konumu (Frankfurt) ile aynı olmalı
 }, async (event) => {
   const before = event.data && event.data.before && event.data.before.data();
   const after = event.data && event.data.after && event.data.after.data();
   if (!after) return;
+  if (isNewTest(before, after)) {
+    const testTokens = allTokens(after);
+    console.log("Test bildirimi, token sayısı:", testTokens.length);
+    if (testTokens.length) {
+      const res = await admin.messaging().sendEachForMulticast({
+        tokens: testTokens,
+        data: { title: "🔔 Test bildirimi", body: "Bildirimler çalışıyor!", orderId: "test", url: APP_URL + "?tab=orders" },
+        webpush: { headers: { Urgency: "high", TTL: "600" } }
+      });
+      console.log("Test sonucu: başarılı", res.successCount, "hatalı", res.failureCount);
+    }
+    return;
+  }
   const fresh = newOrders(before, after);
   if (!fresh.length) return;
   const tokens = otherDeviceTokens(after);
   if (!tokens.length) return;
   for (const order of fresh) {
     const { title, body } = newOrderMessage(order);
-    await admin.messaging().sendEachForMulticast({
+    const res = await admin.messaging().sendEachForMulticast({
       tokens,
       data: { title, body, orderId: String(order.id), url: APP_URL + "?tab=orders" },
       webpush: { headers: { Urgency: "high", TTL: "86400" } }
     });
+    console.log("Yeni sipariş bildirimi: başarılı", res.successCount, "hatalı", res.failureCount);
   }
 });

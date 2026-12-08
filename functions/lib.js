@@ -59,11 +59,25 @@ function newOrders(before, after, nowMs = Date.now()) {
   });
 }
 
-// Siparişi yazan cihaz hariç, kayıtlı tüm cihazların token'ları.
+// Siparişi yazan telefon hariç, buluta kayıtlı tüm telefonlar (eski fcmTokens kayıtları dahil).
 function otherDeviceTokens(after) {
   const map = (after && after.deviceTokens) || {};
   const writer = after && after.lastWriter;
-  return [...new Set(Object.entries(map).filter(([id, t]) => id !== writer && t).map(([, t]) => t))];
+  const skip = new Set();
+  if (after && after.lastWriterToken) skip.add(after.lastWriterToken);
+  if (writer && map[writer]) skip.add(map[writer]);
+  const all = [...Object.values(map), ...((after && after.fcmTokens) || [])].filter(Boolean);
+  return [...new Set(all)].filter(t => !skip.has(t));
+}
+
+function allTokens(after) {
+  return [...new Set([...Object.values((after && after.deviceTokens) || {}), ...((after && after.fcmTokens) || [])].filter(Boolean))];
+}
+
+function isNewTest(before, after) {
+  const a = after && after.testRequest && after.testRequest.id;
+  const b = before && before.testRequest && before.testRequest.id;
+  return !!a && a !== b;
 }
 
 function newOrderMessage(order) {
@@ -73,4 +87,4 @@ function newOrderMessage(order) {
   return { title: "🧁 Yeni sipariş eklendi", body: (parts || "Yeni sipariş") + (when ? " · Teslim: " + when : "") };
 }
 
-module.exports = { newOrders, otherDeviceTokens, newOrderMessage, dateMinusTwoDays, daysBetween, istanbulNow, cakeFlavor, buildMessage, selectDue };
+module.exports = { newOrders, otherDeviceTokens, allTokens, isNewTest, newOrderMessage, dateMinusTwoDays, daysBetween, istanbulNow, cakeFlavor, buildMessage, selectDue };

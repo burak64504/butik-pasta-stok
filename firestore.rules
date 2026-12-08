@@ -8,7 +8,7 @@ service cloud.firestore {
       allow list: if false;
       allow create, update: if request.auth != null
         && roomId.size() >= 12
-        && request.resource.data.keys().hasOnly(['payload', 'updatedAt', 'lastWriter', 'fcmTokens', 'deviceTokens', 'sentReminderKeys']);
+        && request.resource.data.keys().hasOnly(['payload', 'updatedAt', 'lastWriter', 'lastWriterToken', 'testRequest', 'fcmTokens', 'deviceTokens', 'sentReminderKeys']);
       allow delete: if false;
     }
   }
