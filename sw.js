@@ -1,4 +1,4 @@
-const CACHE='butik-pasta-v22';
+const CACHE='butik-pasta-v23';
 const ASSETS=['./','./index.html','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./logo.png'];
 function openInbox(){return new Promise((res,rej)=>{const r=indexedDB.open('butik-inbox',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('orders'))r.result.createObjectStore('orders',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function inboxPut(id,order){try{const db=await openInbox();await new Promise((res,rej)=>{const tx=db.transaction('orders','readwrite');tx.objectStore('orders').put({id:String(id),order});tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close()}catch(e){}}

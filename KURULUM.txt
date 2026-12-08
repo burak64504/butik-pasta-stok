@@ -25,6 +25,9 @@ OTOMATIK ESITLEME (v9.1)
 - Uygulama acikken diger telefonun degisikligi anlik gelir ("Yeni siparis: ..." bildirimi cikar); uygulama arka plandan acilinca da yeniden kontrol edilir.
 - Kapali bir uygulama kendi kendine kod calistiramaz; ancak siparis buluta yazildigi icin es acildiginda aninda gorunur, 2 gun kala bildirimi ise sunucu (Cloud Function) gonderir ve esin uygulamasini acmasi gerekmez.
 
+V9.6
+- Logo/arama cubugu gecisi yeniden yazildi: yalnizca transform/opacity kullanir (yerlesim ve golge yeniden hesaplanmaz), belirgin sekilde daha akici.
+
 V9.5
 - Siparislere "Iptal et" eklendi: iptal edilen siparisin kapora ve odemeleri Gelir-Gider'den otomatik silinir, siparis "Iptal" olarak kalir; hatirlatma ve bildirim gonderilmez.
 - Siparis "Sil" dendiginde de o siparise bagli odemeler gelirden silinir (onay penceresinde tutar yazar).
