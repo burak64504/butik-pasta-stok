@@ -94,7 +94,7 @@ function parsePurchaseLines(text){
   let line=raw.replace(/[|]/g,' ').replace(/\s+/g,' ').trim();
   if(line.length<8||/TOPLAM|KDV|İSKONTO|ISKONTO|ÖDENECEK|DÖVİZ|FATURA NO|MAL HİZMET ADI|MİKTAR|BİRİM FİYAT|BİLGİ FİŞİ|NİHAİ TÜKETİCİ|E-ARŞİV|VERGİLER DAHİL|HESAPLANAN/i.test(line))continue;
   let m=line.match(rowPattern);if(!m)continue;
-  let rawName=m[1].replace(/^[A-Z0-9]+(?:[-.][A-Z0-9.:-]+)*\s+/i,'').trim();
+  let rawName=m[1].replace(/^(?:[A-Z]{1,4}[-.]\d[\d.-]*:?|\d{2,3}(?:\.\d+){1,})\s*/i,'').trim();
   let qty=parseTRMoney(m[2]),unit=m[3].toLocaleLowerCase('tr-TR'),unitPrice=parseTRMoney(m[4]),lineTotal=parseTRMoney(m[5]);
   if(!rawName||!Number.isFinite(qty)||qty<=0||!Number.isFinite(lineTotal)||lineTotal<=0)continue;
   let product=findProduct(rawName),n=norm(rawName);
