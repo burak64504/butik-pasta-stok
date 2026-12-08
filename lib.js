@@ -41,7 +41,7 @@ function buildMessage(order, today) {
 // Hatırlatma zamanı gelmiş, teslimatı geçmemiş, tamamlanmamış ve daha önce gönderilmemiş siparişler.
 function selectDue(orders, today, sentSet) {
   return (Array.isArray(orders) ? orders : []).filter(order => {
-    if (!order || order.done || !order.date || order.date < today) return false;
+    if (!order || order.done || order.cancelled || !order.date || order.date < today) return false;
     const remindOn = dateMinusTwoDays(order.date);
     if (!remindOn || remindOn > today) return false;
     return !sentSet.has(String(order.id) + ":" + String(order.date));
@@ -53,7 +53,7 @@ function newOrders(before, after, nowMs = Date.now()) {
   const old = new Set(((before && before.payload && before.payload.orders) || []).map(o => String(o && o.id)));
   const list = (after && after.payload && after.payload.orders) || [];
   return list.filter(o => {
-    if (!o || old.has(String(o.id)) || o.done) return false;
+    if (!o || old.has(String(o.id)) || o.done || o.cancelled) return false;
     const created = Date.parse(o.createdAt || "");
     return Number.isFinite(created) && nowMs - created < 15 * 60 * 1000;
   });
