@@ -12,7 +12,7 @@ const FIRST_HOUR = 8; // gece yarısı değil, sabah 08:00'dan sonra gönder
 exports.sendCakePrepReminders = onSchedule({
   schedule: "every 15 minutes",
   timeZone: "Europe/Istanbul",
-  region: "europe-west1",
+  region: "europe-west3",
   retryCount: 3
 }, async () => {
   const { today, hour } = istanbulNow();
