@@ -13,7 +13,7 @@ const db = admin.firestore();
 const APP_URL = "https://burak64504.github.io/butik-pasta-stok/";
 
 function dateMinusTwoDays(isoDate) {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(isoDate || ""))) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(isoDate || ""))) return null;
   const [year, month, day] = isoDate.split("-").map(Number);
   return new Date(Date.UTC(year, month - 1, day - 2)).toISOString().slice(0, 10);
 }
