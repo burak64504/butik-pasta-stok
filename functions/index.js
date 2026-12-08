@@ -66,7 +66,7 @@ exports.sendCakePrepReminders = onSchedule({
         }
       });
 
-      sentKeys.push(String(order.id) + ":" + String(order.date));
+      if (response.successCount > 0) sentKeys.push(String(order.id) + ":" + String(order.date));
 
       const invalidTokens = [];
       response.responses.forEach((result, index) => {
