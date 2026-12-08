@@ -1,2 +1,2 @@
 # butik-pasta-stok
-Butik Pasta Stok Takip Uygulamasi
+Elif Butik Pasta malzeme, siparis ve maliyet takip uygulamasi (PWA). Kurulum: KURULUM.txt

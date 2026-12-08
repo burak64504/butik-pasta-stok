@@ -7,29 +7,46 @@ if(params.has('cfg')){
     const config=JSON.parse(atob(params.get('cfg')));
     firebase.initializeApp(config);
     const messaging=firebase.messaging();
+    // Sunucu yalnızca "data" mesajı gönderir; bildirimi burada tek sefer gösteririz (çift bildirim olmaz).
     messaging.onBackgroundMessage(payload=>{
-      const title=payload.notification?.title||'Pandispanya hazırlık zamanı!';
-      const options={body:payload.notification?.body||'Bugün pandispanyanı hazırlamayı unutma.',icon:'./icon-192.png',badge:'./icon-192.png',tag:payload.data?.orderId?'cake-'+payload.data.orderId:'cake-prep',data:{url:payload.data?.url||'./'}};
-      self.registration.showNotification(title,options);
+      const d=payload.data||{};
+      const title=d.title||(payload.notification&&payload.notification.title)||'🎂 Pandispanya günü!';
+      const body=d.body||(payload.notification&&payload.notification.body)||'Bugün pandispanyanı hazırlamayı unutma.';
+      return self.registration.showNotification(title,{body,icon:'./icon-192.png',badge:'./icon-192.png',tag:d.orderId?'cake-'+d.orderId:'cake-prep',data:{url:d.url||'./?tab=orders'}});
     });
   }catch(error){console.error('Firebase Messaging service worker setup failed',error);}
 }
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(Promise.all([caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('butik-pasta-')&&key!==CACHE).map(key=>caches.delete(key)))),self.clients.claim()])));
+// HTML/JS/CSS: önce ağ (güncelleme hemen görünür), ağ yavaş/yoksa önbellek. Görseller: önce önbellek.
+function networkFirst(req){
+  return new Promise(resolve=>{
+    let settled=false;
+    const fromCache=()=>caches.match(req,{ignoreSearch:true}).then(c=>{if(c&&!settled){settled=true;resolve(c);return true}return false});
+    const timer=setTimeout(fromCache,3000);
+    fetch(new Request(req.url,{cache:'no-cache'})).then(res=>{
+      clearTimeout(timer);
+      if(res&&res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put(req,copy));}
+      if(!settled){settled=true;resolve(res);}
+    }).catch(()=>{clearTimeout(timer);fromCache().then(ok=>{if(!ok&&!settled){settled=true;resolve(Response.error());}});});
+  });
+}
 self.addEventListener('fetch',event=>{
-  if(event.request.method!=='GET')return;
-  const url=new URL(event.request.url);
+  const req=event.request;
+  if(req.method!=='GET')return;
+  const url=new URL(req.url);
   if(url.origin!==self.location.origin)return;
-  event.respondWith(caches.match(event.request).then(cached=>cached||fetch(event.request).then(response=>{
-    if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy));}
-    return response;
-  })));
+  if(/\.(png|webp|jpe?g|svg|ico|woff2?)$/i.test(url.pathname)){
+    event.respondWith(caches.match(req).then(cached=>cached||fetch(req).then(res=>{if(res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put(req,copy));}return res;})));
+    return;
+  }
+  event.respondWith(networkFirst(req));
 });
 self.addEventListener('notificationclick',event=>{
   event.notification.close();
-  const target=new URL(event.notification.data?.url||'./',self.location.origin).href;
+  const target=new URL((event.notification.data&&event.notification.data.url)||'./',self.registration.scope).href;
   event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{
-    for(const client of list){if('focus'in client)return client.navigate(target).then(()=>client.focus());}
+    for(const client of list){if('focus' in client)return client.navigate(target).then(()=>client.focus()).catch(()=>client.focus());}
     return self.clients.openWindow(target);
   }));
 });

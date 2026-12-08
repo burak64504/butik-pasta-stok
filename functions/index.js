@@ -1,33 +1,13 @@
+"use strict";
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const admin = require("firebase-admin");
-const crypto = require("crypto");
+const { onDocumentWritten } = require("firebase-functions/v2/firestore");
+const { istanbulNow, buildMessage, selectDue, newOrders, otherDeviceTokens, newOrderMessage } = require("./lib");
 
 admin.initializeApp();
-
 const db = admin.firestore();
 const APP_URL = "https://burak64504.github.io/butik-pasta-stok/";
-
-function dateMinusTwoDays(isoDate) {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(isoDate || ""))) return null;
-  const [year, month, day] = isoDate.split("-").map(Number);
-  return new Date(Date.UTC(year, month - 1, day - 2)).toISOString().slice(0, 10);
-}
-
-function localToday() {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Europe/Istanbul",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-  }).formatToParts(new Date());
-  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
-  return values.year + "-" + values.month + "-" + values.day;
-}
-
-function tokenReminderKey(order, token) {
-  const tokenHash = crypto.createHash("sha256").update(token).digest("hex").slice(0, 20);
-  return String(order.id) + ":" + String(order.date) + ":" + tokenHash;
-}
+const FIRST_HOUR = 8; // gece yarısı değil, sabah 08:00'dan sonra gönder
 
 exports.sendCakePrepReminders = onSchedule({
   schedule: "every 15 minutes",
@@ -35,75 +15,66 @@ exports.sendCakePrepReminders = onSchedule({
   region: "europe-west1",
   retryCount: 3
 }, async () => {
-  const today = localToday();
+  const { today, hour } = istanbulNow();
+  if (hour < FIRST_HOUR) return;
+
   const rooms = await db.collection("sharedStocks").get();
-
   for (const room of rooms.docs) {
-    const data = room.data() || {};
-    const orders = Array.isArray(data.payload?.orders) ? data.payload.orders : [];
-    const tokens = Array.isArray(data.fcmTokens) ? [...new Set(data.fcmTokens.filter(Boolean))] : [];
-    const sent = new Set(Array.isArray(data.sentReminderKeys) ? data.sentReminderKeys : []);
+    try {
+      const data = room.data() || {};
+      const tokens = Array.isArray(data.fcmTokens) ? data.fcmTokens.filter(Boolean) : [];
+      if (!tokens.length) continue;
+      const sent = new Set(Array.isArray(data.sentReminderKeys) ? data.sentReminderKeys : []);
+      const due = selectDue(data.payload && data.payload.orders, today, sent);
+      if (!due.length) continue;
 
-    if (!tokens.length) continue;
-
-    const due = orders.filter(order => {
-      if (!order || order.done || !order.id || !order.date || order.date < today) return false;
-      const legacyKey = String(order.id) + ":" + String(order.date);
-      if (sent.has(legacyKey)) return false;
-      return dateMinusTwoDays(order.date) === today &&
-        tokens.some(token => !sent.has(tokenReminderKey(order, token)));
-    });
-
-    for (const order of due) {
-      const pendingTokens = tokens.filter(token =>
-        !sent.has(tokenReminderKey(order, token))
-      );
-      if (!pendingTokens.length) continue;
-
-      const cake = String(order.cake || "pasta").trim();
-      const customer = String(order.customer || "").trim();
-      const title = "Pandispanya hazırlık zamanı!";
-      const body = "Bugün " + cake + " için pandispanyayı hazırlama zamanı. Teslimata iki gün kaldı." +
-        (customer ? " (" + customer + ")" : "");
-      const url = APP_URL + "?tab=orders";
-
-      const response = await admin.messaging().sendEachForMulticast({
-        tokens: pendingTokens,
-        notification: { title, body },
-        data: { orderId: String(order.id), url },
-        webpush: {
-          fcmOptions: { link: url },
-          notification: { icon: APP_URL + "icon-192.png", badge: APP_URL + "icon-192.png" }
-        }
-      });
-
-      const successfulKeys = [];
-      const invalidTokens = [];
-      response.responses.forEach((result, index) => {
-        const token = pendingTokens[index];
-        if (result.success) {
-          successfulKeys.push(tokenReminderKey(order, token));
-        } else {
-          const code = result.error?.code || "";
-          if (code.includes("registration-token-not-registered") ||
-              code.includes("invalid-registration-token")) {
-            invalidTokens.push(token);
+      const sentKeys = [];
+      const invalidTokens = new Set();
+      for (const order of due) {
+        const { title, body } = buildMessage(order, today);
+        // Yalnızca "data" mesajı: bildirimi service worker tek sefer gösterir (çift bildirim olmaz).
+        const response = await admin.messaging().sendEachForMulticast({
+          tokens,
+          data: { title, body, orderId: String(order.id), url: APP_URL + "?tab=orders" },
+          webpush: { headers: { Urgency: "high", TTL: "86400" } }
+        });
+        if (response.successCount > 0) sentKeys.push(String(order.id) + ":" + String(order.date));
+        response.responses.forEach((result, index) => {
+          const code = (result.error && result.error.code) || "";
+          if (!result.success && (code.includes("registration-token-not-registered") || code.includes("invalid-registration-token"))) {
+            invalidTokens.add(tokens[index]);
           }
-        }
-      });
-
-      if (successfulKeys.length) {
-        successfulKeys.forEach(key => sent.add(key));
-        await room.ref.set({
-          sentReminderKeys: admin.firestore.FieldValue.arrayUnion(...successfulKeys)
-        }, { merge: true });
+        });
       }
-
-      if (invalidTokens.length) {
-        await room.ref.set({
-          fcmTokens: admin.firestore.FieldValue.arrayRemove(...invalidTokens)
-        }, { merge: true });
-      }
+      const update = {};
+      if (invalidTokens.size) update.fcmTokens = admin.firestore.FieldValue.arrayRemove(...invalidTokens);
+      if (sentKeys.length) update.sentReminderKeys = admin.firestore.FieldValue.arrayUnion(...sentKeys);
+      if (Object.keys(update).length) await room.ref.set(update, { merge: true });
+    } catch (error) {
+      console.error("Reminder failed for room", room.id, error);
     }
+  }
+});
+
+// Siparişi giren telefon hariç diğer telefona, uygulaması kapalı olsa da anında "Yeni sipariş" bildirimi gider.
+// Not: region, Firestore veritabanı konumuyla uyumlu olmalıdır (Avrupa veritabanı için europe-west1).
+exports.notifyNewOrder = onDocumentWritten({
+  document: "sharedStocks/{roomId}",
+  region: "europe-west1"
+}, async (event) => {
+  const before = event.data && event.data.before && event.data.before.data();
+  const after = event.data && event.data.after && event.data.after.data();
+  if (!after) return;
+  const fresh = newOrders(before, after);
+  if (!fresh.length) return;
+  const tokens = otherDeviceTokens(after);
+  if (!tokens.length) return;
+  for (const order of fresh) {
+    const { title, body } = newOrderMessage(order);
+    await admin.messaging().sendEachForMulticast({
+      tokens,
+      data: { title, body, orderId: String(order.id), url: APP_URL + "?tab=orders" },
+      webpush: { headers: { Urgency: "high", TTL: "86400" } }
+    });
   }
 });
