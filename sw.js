@@ -1,4 +1,4 @@
-const CACHE='butik-pasta-v17';
+const CACHE='butik-pasta-v18';
 const ASSETS=['./','./index.html','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./logo.png'];
 const params=new URL(self.location.href).searchParams;
 if(params.has('cfg')){
