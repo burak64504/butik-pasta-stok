@@ -19,12 +19,20 @@ function localToday() {
   const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
   return values.year + "-" + values.month + "-" + values.day;
 }
+function localHour() {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Istanbul", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
+  return Number(parts.find(part => part.type === "hour")?.value || 0);
+}
 function tokenReminderKey(order, token) {
   const tokenHash = crypto.createHash("sha256").update(token).digest("hex").slice(0, 20);
   return String(order.id) + ":" + String(order.date) + ":" + tokenHash;
 }
 async function main() {
   const today = localToday();
+  if (localHour() < 9) {
+    console.log("Reminder check skipped before 09:00 Europe/Istanbul.");
+    return;
+  }
   const rooms = await db.collection("sharedStocks").get();
   let sentCount = 0;
   for (const room of rooms.docs) {
