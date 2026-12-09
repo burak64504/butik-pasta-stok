@@ -1,5 +1,4 @@
 "use strict";
-// Saf yardımcı işlevler (Firebase'e bağlı değil; kolay test edilir).
 
 function dateMinusTwoDays(isoDate) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(isoDate || ""))) return null;
@@ -8,7 +7,8 @@ function dateMinusTwoDays(isoDate) {
 }
 
 function daysBetween(fromIso, toIso) {
-  const a = Date.parse(fromIso + "T12:00:00Z"), b = Date.parse(toIso + "T12:00:00Z");
+  const a = Date.parse(fromIso + "T12:00:00Z");
+  const b = Date.parse(toIso + "T12:00:00Z");
   return Math.round((b - a) / 86400000);
 }
 
@@ -27,51 +27,51 @@ function cakeFlavor(cake) {
     .replace(/\s+/g, " ").trim().toLocaleLowerCase("tr-TR");
 }
 
-function buildMessage(order, today) {
+function activeOrder(order) {
+  return !!order && !order.done && !order.cancelled && /^\d{4}-\d{2}-\d{2}$/.test(String(order.date || ""));
+}
+
+function buildMessage(order) {
   const flavor = cakeFlavor(order.cake);
-  const left = daysBetween(today, order.date);
-  const when = left <= 0 ? "Teslim bugün!" : left === 1 ? "Teslim yarın!" : "Teslimata iki gün var.";
   const customer = String(order.customer || "").trim();
   return {
-    title: "🎂 Pandispanya günü!",
-    body: "Bugün " + (flavor ? flavor + " " : "") + "pandispanya yapmalısın! " + when + (customer ? " (" + customer + ")" : "")
+    title: "🎂 Pandispanya hazırlama zamanı!",
+    body: "Bugün " + (flavor ? flavor + " " : "") + "pandispanya yapmalısın!" + (customer ? " (" + customer + ")" : "")
   };
 }
 
-// Hatırlatma zamanı gelmiş, teslimatı geçmemiş, tamamlanmamış ve daha önce gönderilmemiş siparişler.
+function buildDeliveryMessage(order) {
+  const customer = String(order.customer || "").trim();
+  const cake = String(order.cake || "").trim();
+  return {
+    title: "🚚 Bugün teslimat günü!",
+    body: [customer, cake].filter(Boolean).join(" · ") || "Bugünkü pasta teslimatını unutma."
+  };
+}
+
+function orderKey(order) {
+  return String(order.id) + ":" + String(order.date);
+}
+
+// Sadece teslimattan tam iki takvim günü önce gönderilir; gecikmiş hatırlatma yoktur.
 function selectDue(orders, today, sentSet) {
-  return (Array.isArray(orders) ? orders : []).filter(order => {
-    if (!order || order.done || !order.date || order.date < today) return false;
-    const remindOn = dateMinusTwoDays(order.date);
-    if (!remindOn || remindOn > today) return false;
-    return !sentSet.has(String(order.id) + ":" + String(order.date));
-  });
+  return (Array.isArray(orders) ? orders : []).filter(order =>
+    activeOrder(order) && dateMinusTwoDays(order.date) === today && !sentSet.has(orderKey(order))
+  );
 }
 
-// Yeni eklenen (son 15 dk içinde oluşturulmuş) siparişler.
-function newOrders(before, after, nowMs = Date.now()) {
-  const old = new Set(((before && before.payload && before.payload.orders) || []).map(o => String(o && o.id)));
-  const list = (after && after.payload && after.payload.orders) || [];
-  return list.filter(o => {
-    if (!o || old.has(String(o.id)) || o.done) return false;
-    const created = Date.parse(o.createdAt || "");
-    return Number.isFinite(created) && nowMs - created < 15 * 60 * 1000;
-  });
+// Teslimat günü bildirimi, pandispanya bildiriminden bağımsız ve bir kez gönderilir.
+function selectDeliveryDue(orders, today, sentSet) {
+  return (Array.isArray(orders) ? orders : []).filter(order =>
+    activeOrder(order) && order.date === today && !sentSet.has(orderKey(order))
+  );
 }
 
-// Siparişi yazan telefon hariç, buluta kayıtlı tüm telefonlar (eski fcmTokens kayıtları dahil).
-function otherDeviceTokens(after) {
-  const map = (after && after.deviceTokens) || {};
-  const writer = after && after.lastWriter;
-  const skip = new Set();
-  if (after && after.lastWriterToken) skip.add(after.lastWriterToken);
-  if (writer && map[writer]) skip.add(map[writer]);
-  const all = [...Object.values(map), ...((after && after.fcmTokens) || [])].filter(Boolean);
-  return [...new Set(all)].filter(t => !skip.has(t));
-}
-
-function allTokens(after) {
-  return [...new Set([...Object.values((after && after.deviceTokens) || {}), ...((after && after.fcmTokens) || [])].filter(Boolean))];
+function allTokens(data) {
+  return [...new Set([
+    ...Object.values((data && data.deviceTokens) || {}),
+    ...((data && data.fcmTokens) || [])
+  ].filter(token => typeof token === "string" && token.length > 0))];
 }
 
 function isNewTest(before, after) {
@@ -80,11 +80,8 @@ function isNewTest(before, after) {
   return !!a && a !== b;
 }
 
-function newOrderMessage(order) {
-  const [y, m, d] = String(order.date || "").split("-");
-  const when = y && m && d ? d + "." + m + "." + y : "";
-  const parts = [String(order.customer || "").trim(), String(order.cake || "").trim()].filter(Boolean).join(" · ");
-  return { title: "🧁 Yeni sipariş eklendi", body: (parts || "Yeni sipariş") + (when ? " · Teslim: " + when : "") };
-}
-
-module.exports = { newOrders, otherDeviceTokens, allTokens, isNewTest, newOrderMessage, dateMinusTwoDays, daysBetween, istanbulNow, cakeFlavor, buildMessage, selectDue };
+module.exports = {
+  dateMinusTwoDays, daysBetween, istanbulNow, cakeFlavor,
+  buildMessage, buildDeliveryMessage, selectDue, selectDeliveryDue,
+  allTokens, isNewTest, orderKey
+};

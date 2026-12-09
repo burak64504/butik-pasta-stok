@@ -1,4 +1,4 @@
-const CACHE='butik-pasta-v23';
+const CACHE='butik-pasta-v24';
 const ASSETS=['./','./index.html','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./logo.png'];
 function openInbox(){return new Promise((res,rej)=>{const r=indexedDB.open('butik-inbox',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('orders'))r.result.createObjectStore('orders',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function inboxPut(id,order){try{const db=await openInbox();await new Promise((res,rej)=>{const tx=db.transaction('orders','readwrite');tx.objectStore('orders').put({id:String(id),order});tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close()}catch(e){}}
@@ -15,7 +15,7 @@ if(params.has('cfg')){
       const saveInbox=d.order?(()=>{try{return inboxPut(d.orderId,JSON.parse(d.order))}catch(e){return Promise.resolve()}})():Promise.resolve();
       const title=d.title||(payload.notification&&payload.notification.title)||'🎂 Pandispanya günü!';
       const body=d.body||(payload.notification&&payload.notification.body)||'Bugün pandispanyanı hazırlamayı unutma.';
-      return saveInbox.then(()=>self.registration.showNotification(title,{body,icon:'./icon-192.png',badge:'./icon-192.png',tag:d.orderId?'cake-'+d.orderId:'cake-prep',data:{url:d.url||'./?tab=orders'}}));
+      return saveInbox.then(()=>self.registration.showNotification(title,{body,icon:'./icon-192.png',badge:'./icon-192.png',tag:d.tag||(d.orderId?'cake-'+d.orderId:'cake-prep'),data:{url:d.url||'./?tab=orders'}}));
     });
   }catch(error){console.error('Firebase Messaging service worker setup failed',error);}
 }
