@@ -134,4 +134,17 @@ html body header.topbar .sticky-tools .filter{flex:0 0 116px!important;width:116
 <div class="row" style="margin-top:8px"><button class="btn" type="button" id="readInvoiceBtn">Yeniden tara</button><button class="btn" type="button" id="parseInvoiceBtn">Metni yeniden işle</button></div></details>
 <div class="modalactions"><button type="button" class="btn" data-close="invoiceModal">Vazgeç</button><button type="button" class="btn primary" id="applyInvoiceBtn">Gözden geçirdim, onayla</button></div>
 <p class="small" style="margin-top:10px">Fotoğraf cihazında okunur, dışarı gönderilmez. Sen onaylamadan stok değişmez.</p></div></div>
-<div class="toast" id="toast"></div><script src="app.js?v=24" defer></script></body></html>
+<div class="toast" id="toast"></div><script>
+/* İlk karede açılış ekranının çizilmesine fırsat ver; ardından ana uygulamayı yükle. */
+(function(){
+  function startApp(){
+    var script=document.createElement('script');
+    script.src='app.js?v=24';
+    script.async=true;
+    document.body.appendChild(script);
+  }
+  requestAnimationFrame(function(){
+    requestAnimationFrame(startApp);
+  });
+})();
+</script></body></html>
