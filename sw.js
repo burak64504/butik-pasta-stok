@@ -26,7 +26,7 @@ function networkFirst(req){
   return new Promise(resolve=>{
     let settled=false;
     const fromCache=()=>caches.match(req,{ignoreSearch:true}).then(c=>{if(c&&!settled){settled=true;resolve(c);return true}return false});
-    const timer=setTimeout(fromCache,3000);
+    const timer=setTimeout(fromCache,1200);
     fetch(new Request(req.url,{cache:'no-cache'})).then(res=>{
       clearTimeout(timer);
       if(res&&res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put(req,copy));}
