@@ -70,7 +70,8 @@ exports.sendCakePrepReminders = onSchedule({
   retryCount: 3,
   maxInstances: 1
 }, async () => {
-  const { today } = istanbulNow();
+  const { today, hour } = istanbulNow();
+  if (hour < 9) return; // Bildirimler Türkiye saatiyle 09:00’dan önce gönderilmez.
   const rooms = await db.collection("sharedStocks").get();
 
   for (const room of rooms.docs) {
