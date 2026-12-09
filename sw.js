@@ -1,4 +1,4 @@
-const CACHE='butik-pasta-v25';
+const CACHE='butik-pasta-v26';
 const ASSETS=['./','./index.html','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./logo.png'];
 function openInbox(){return new Promise((res,rej)=>{const r=indexedDB.open('butik-inbox',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('orders'))r.result.createObjectStore('orders',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function inboxPut(id,order){try{const db=await openInbox();await new Promise((res,rej)=>{const tx=db.transaction('orders','readwrite');tx.objectStore('orders').put({id:String(id),order});tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close()}catch(e){}}
@@ -34,11 +34,26 @@ function networkFirst(req){
     }).catch(()=>{clearTimeout(timer);fromCache().then(ok=>{if(!ok&&!settled){settled=true;resolve(Response.error());}});});
   });
 }
+// Uygulama kabuğu (ana sayfa ve ana JS) varsa önce önbellekten anında açılır.
+function cacheFirstRefresh(req){
+  return caches.match(req,{ignoreSearch:true}).then(cached=>{
+    const refresh=fetch(new Request(req.url,{cache:'no-cache'})).then(res=>{
+      if(res&&res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put(req,copy));}
+      return res;
+    }).catch(()=>null);
+    if(cached){refresh.catch(()=>{});return cached;}
+    return refresh.then(res=>res||Response.error());
+  });
+}
 self.addEventListener('fetch',event=>{
   const req=event.request;
   if(req.method!=='GET')return;
   const url=new URL(req.url);
   if(url.origin!==self.location.origin)return;
+  if(req.mode==='navigate'||url.pathname.endsWith('/app.js')){
+    event.respondWith(cacheFirstRefresh(req));
+    return;
+  }
   if(/\.(png|webp|jpe?g|svg|ico|woff2?)$/i.test(url.pathname)){
     event.respondWith(caches.match(req).then(cached=>cached||fetch(req).then(res=>{if(res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put(req,copy));}return res;})));
     return;
