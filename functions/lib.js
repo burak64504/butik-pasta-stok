@@ -1,7 +1,7 @@
 "use strict";
 
 function dateMinusTwoDays(isoDate) {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(isoDate || ""))) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(isoDate || ""))) return null;
   const [year, month, day] = isoDate.split("-").map(Number);
   return new Date(Date.UTC(year, month - 1, day - 2)).toISOString().slice(0, 10);
 }
@@ -24,11 +24,11 @@ function istanbulNow(now = new Date()) {
 function cakeFlavor(cake) {
   return String(cake || "")
     .replace(/pasta(sı|si|ları|lari)?(?![a-zçğıöşüÇĞİÖŞÜ])/gi, "")
-    .replace(/\\s+/g, " ").trim().toLocaleLowerCase("tr-TR");
+    .replace(/\s+/g, " ").trim().toLocaleLowerCase("tr-TR");
 }
 
 function activeOrder(order) {
-  return !!order && !order.done && !order.cancelled && /^\\d{4}-\\d{2}-\\d{2}$/.test(String(order.date || ""));
+  return !!order && !order.done && !order.cancelled && /^\d{4}-\d{2}-\d{2}$/.test(String(order.date || ""));
 }
 
 function buildMessage(order) {
