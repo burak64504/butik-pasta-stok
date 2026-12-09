@@ -180,6 +180,8 @@ $('restoreFile').onchange=async()=>{let f=$('restoreFile').files[0];if(!f)return
 history=history.filter(h=>new Date(h.date).getTime()>=Date.now()-4*86400000);save(true);
 if(!localStorage.getItem(HISTORY_KEY))localStorage.setItem(HISTORY_KEY,'[]');
 draw();checkOrderReminders();
+// İlk ekran çizildi; açılış katmanını yumuşakça kaldır.
+requestAnimationFrame(()=>{const splash=$('startupScreen');if(splash){splash.classList.add('done');setTimeout(()=>splash.remove(),260)}});
 if(new URLSearchParams(location.search).get('tab')==='orders')showTab('orders');
 $('reminderBanner').onclick=()=>showTab('orders');
 window.addEventListener('load',()=>setTimeout(()=>{let cfg=read(SYNC_KEY,null);if(cfg)connectFirebase(cfg,cfg.room).catch(e=>{$('syncStatus').textContent='Bulut bağlantısı kurulamadı: '+e.message})},600));
