@@ -1,4 +1,4 @@
-const CACHE='butik-pasta-v26';
+const CACHE='butik-pasta-v27';
 const ASSETS=['./','./index.html','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./logo.png'];
 function openInbox(){return new Promise((res,rej)=>{const r=indexedDB.open('butik-inbox',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('orders'))r.result.createObjectStore('orders',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function inboxPut(id,order){try{const db=await openInbox();await new Promise((res,rej)=>{const tx=db.transaction('orders','readwrite');tx.objectStore('orders').put({id:String(id),order});tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close()}catch(e){}}
@@ -50,8 +50,13 @@ self.addEventListener('fetch',event=>{
   if(req.method!=='GET')return;
   const url=new URL(req.url);
   if(url.origin!==self.location.origin)return;
-  if(req.mode==='navigate'||url.pathname.endsWith('/app.js')){
+  if(req.mode==='navigate'){
     event.respondWith(cacheFirstRefresh(req));
+    return;
+  }
+  // Ana JavaScript dosyası daima önce ağdan alınır; eski bozuk JS önbelleği uygulamayı kilitlemesin.
+  if(url.pathname.endsWith('/app.js')){
+    event.respondWith(networkFirst(req));
     return;
   }
   if(/\.(png|webp|jpe?g|svg|ico|woff2?)$/i.test(url.pathname)){
