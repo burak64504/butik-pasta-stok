@@ -64,7 +64,7 @@ async function sendReminderBatch(room, data, orders, titleBuilder, sentField, to
 }
 
 exports.sendCakePrepReminders = onSchedule({
-  schedule: "every 1 minutes",
+  schedule: "every 5 minutes",
   timeZone: "Europe/Istanbul",
   region: REGION,
   retryCount: 3,
