@@ -88,16 +88,55 @@ async function sendReminderBatch(room, data, orders, titleBuilder, sentField, ki
   return sentCount;
 }
 
-async function main() {
-  const { today, hour } = istanbulNow();
-  if (hour < 9) {
-    console.log("Reminder check skipped before 09:00 Europe/Istanbul.");
-    return;
+async function processTestRequest(room, data) {
+  const requestId = data.testRequest && data.testRequest.id;
+  if (!requestId || String(requestId) === String(data.processedTestRequestId || "")) return 0;
+  const tokens = allTokens(data);
+  if (!tokens.length) {
+    console.log("Test request waiting for registered devices:", room.id);
+    return 0;
   }
 
+  const response = await admin.messaging().sendEachForMulticast({
+    tokens,
+    data: {
+      title: "🔔 Test bildirimi",
+      body: "Bildirimler çalışıyor!",
+      orderId: "test",
+      tag: "test-" + String(requestId),
+      url: APP_URL + "?tab=orders"
+    },
+    webpush: { headers: { Urgency: "high", TTL: "600" } }
+  });
+
+  console.log("Test notification", room.id,
+    "success:", response.successCount, "failure:", response.failureCount);
+  if (response.successCount > 0) {
+    await room.ref.set({ processedTestRequestId: String(requestId) }, { merge: true });
+  }
+  return response.successCount;
+}
+
+async function main() {
+  const { today, hour } = istanbulNow();
   const rooms = await db.collection("sharedStocks").get();
   let prepSent = 0;
   let deliverySent = 0;
+  let testSent = 0;
+
+  // Test bildirimi, sabah saat sınırından bağımsız işlenir.
+  for (const room of rooms.docs) {
+    try {
+      testSent += await processTestRequest(room, room.data() || {});
+    } catch (error) {
+      console.error("Test notification failed for room", room.id, error);
+    }
+  }
+
+  if (hour < 9) {
+    console.log("Scheduled reminders skipped before 09:00 Europe/Istanbul.");
+    return;
+  }
 
   for (const room of rooms.docs) {
     try {
@@ -121,6 +160,7 @@ async function main() {
   }
 
   console.log("Reminder check completed for", today,
+    "- test device deliveries:", testSent,
     "- prep device deliveries:", prepSent,
     "- delivery-day device deliveries:", deliverySent);
 }
