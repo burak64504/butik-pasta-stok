@@ -50,7 +50,7 @@ body.menu-open .scrim{opacity:1;visibility:visible}
 .invoice-head label{white-space:nowrap}.invoice-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:8px 0}.invoice-fields label{display:grid;gap:5px}
 .ocr-details{margin:9px 0;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:#fff}.ocr-details summary{font-size:11px;color:var(--accent-dark);font-weight:700;cursor:pointer}
 
-.topbar.scrolled .brand-logo{position:relative;left:auto;top:auto;transform:none;grid-column:2;grid-row:1;justify-self:center;align-self:center;z-index:1}
+.topbar.scrolled .brand-logo{position:relative;left:auto;top:auto;transform:none;grid-column:2;grid-row:1;width:34px;height:34px;justify-self:center;align-self:center;z-index:1;transition:width .24s ease,height .24s ease}
 .topbar.scrolled .sticky-tools{display:contents}
 
 /* v9 — daha ince ve tatlı liste, sade fatura ekranı, hafif performans */
@@ -140,7 +140,7 @@ html body header.topbar .sticky-tools .filter{flex:0 0 116px!important;width:116
 (function(){
   function startApp(){
     var script=document.createElement('script');
-    script.src='app.js?v=25';
+    script.src='app.js?v=26';
     script.async=true;
     document.body.appendChild(script);
   }
