@@ -1,4 +1,4 @@
-const CACHE='butik-pasta-v29';
+const CACHE='butik-pasta-v30';
 const ASSETS=['./','./index.html','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./logo.png'];
 function openInbox(){return new Promise((res,rej)=>{const r=indexedDB.open('butik-inbox',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('orders'))r.result.createObjectStore('orders',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function inboxPut(id,order){try{const db=await openInbox();await new Promise((res,rej)=>{const tx=db.transaction('orders','readwrite');tx.objectStore('orders').put({id:String(id),order});tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close()}catch(e){}}
@@ -68,8 +68,13 @@ self.addEventListener('fetch',event=>{
 self.addEventListener('notificationclick',event=>{
   event.notification.close();
   const target=new URL((event.notification.data&&event.notification.data.url)||'./',self.registration.scope).href;
-  event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{
-    for(const client of list){if('focus' in client)return client.navigate(target).then(()=>client.focus()).catch(()=>client.focus());}
+  event.waitUntil((async()=>{
+    try{await self.registration.clearAppBadge()}catch(e){}
+    const list=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    for(const client of list){
+      client.postMessage({type:'CLEAR_APP_BADGE'});
+      if('focus' in client)return client.navigate(target).then(()=>client.focus()).catch(()=>client.focus());
+    }
     return self.clients.openWindow(target);
-  }));
+  })());
 });
