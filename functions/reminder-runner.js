@@ -1,9 +1,10 @@
 "use strict";
 
 const admin = require("firebase-admin");
+const sendDeliveryOnce = require("./delivery-once");
 const {
   istanbulNow, buildMessage, buildDeliveryMessage,
-  selectDue, selectDeliveryDue, allTokens, orderKey
+  selectDue, selectDeliveryDue, allTokens, isNewTest, orderKey
 } = require("./lib");
 
 const rawServiceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
@@ -16,7 +17,7 @@ admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
 const db = admin.firestore();
 const APP_URL = "https://burak64504.github.io/butik-pasta-stok/";
 
-async function sendReminderBatch(room, data, orders, titleBuilder, sentField, kind) {
+async function sendPrepBatch(room, data, orders) {
   const tokens = allTokens(data);
   if (!tokens.length || !orders.length) return 0;
 
@@ -25,7 +26,7 @@ async function sendReminderBatch(room, data, orders, titleBuilder, sentField, ki
   const invalidTokens = new Set();
 
   for (const order of orders) {
-    const message = titleBuilder(order);
+    const message = buildMessage(order);
     const key = orderKey(order);
     const url = APP_URL + "?tab=orders";
 
@@ -35,7 +36,7 @@ async function sendReminderBatch(room, data, orders, titleBuilder, sentField, ki
         title: message.title,
         body: message.body,
         orderId: String(order.id),
-        tag: kind + "-" + key,
+        tag: "prep-" + key,
         url
       },
       webpush: {
@@ -54,25 +55,17 @@ async function sendReminderBatch(room, data, orders, titleBuilder, sentField, ki
       if (!result.success && (
         code.includes("registration-token-not-registered") ||
         code.includes("invalid-registration-token")
-      )) {
-        invalidTokens.add(tokens[index]);
-      }
+      )) invalidTokens.add(tokens[index]);
     });
 
-    console.log(kind + " reminder", room.id, key,
+    console.log("prep reminder", room.id, key,
       "success:", response.successCount, "failure:", response.failureCount);
   }
 
   const updates = {};
-  if (sentKeys.length) {
-    updates[sentField] = admin.firestore.FieldValue.arrayUnion(...sentKeys);
-  }
-  if (invalidTokens.size) {
-    updates.fcmTokens = admin.firestore.FieldValue.arrayRemove(...invalidTokens);
-  }
-  if (Object.keys(updates).length) {
-    await room.ref.set(updates, { merge: true });
-  }
+  if (sentKeys.length) updates.sentReminderKeys = admin.firestore.FieldValue.arrayUnion(...sentKeys);
+  if (invalidTokens.size) updates.fcmTokens = admin.firestore.FieldValue.arrayRemove(...invalidTokens);
+  if (Object.keys(updates).length) await room.ref.set(updates, { merge: true });
 
   if (invalidTokens.size) {
     for (const [deviceId, token] of Object.entries(data.deviceTokens || {})) {
@@ -84,7 +77,6 @@ async function sendReminderBatch(room, data, orders, titleBuilder, sentField, ki
       }
     }
   }
-
   return sentCount;
 }
 
@@ -124,7 +116,6 @@ async function main() {
   let deliverySent = 0;
   let testSent = 0;
 
-  // Test bildirimi, sabah saat sınırından bağımsız işlenir.
   for (const room of rooms.docs) {
     try {
       testSent += await processTestRequest(room, room.data() || {});
@@ -148,12 +139,20 @@ async function main() {
       const prepDue = selectDue(orders, today, sentPrep);
       const deliveryDue = selectDeliveryDue(orders, today, sentDelivery);
 
-      prepSent += await sendReminderBatch(
-        room, data, prepDue, buildMessage, "sentReminderKeys", "prep"
-      );
-      deliverySent += await sendReminderBatch(
-        room, data, deliveryDue, buildDeliveryMessage, "sentDeliveryKeys", "delivery"
-      );
+      prepSent += await sendPrepBatch(room, data, prepDue);
+      const before = await room.ref.get();
+      const beforeKeys = new Set(Array.isArray((before.data() || {}).sentDeliveryKeys)
+        ? before.data().sentDeliveryKeys : []);
+      await sendDeliveryOnce({
+        admin, room, data, orders: deliveryDue,
+        buildMessage: buildDeliveryMessage, appUrl: APP_URL
+      });
+      const after = await room.ref.get();
+      const afterKeys = new Set(Array.isArray((after.data() || {}).sentDeliveryKeys)
+        ? after.data().sentDeliveryKeys : []);
+      for (const order of deliveryDue) {
+        if (!beforeKeys.has(orderKey(order)) && afterKeys.has(orderKey(order))) deliverySent++;
+      }
     } catch (error) {
       console.error("Reminder processing failed for room", room.id, error);
     }
@@ -161,8 +160,8 @@ async function main() {
 
   console.log("Reminder check completed for", today,
     "- test device deliveries:", testSent,
-    "- prep device deliveries:", prepSent,
-    "- delivery-day device deliveries:", deliverySent);
+    "- prep sends:", prepSent,
+    "- delivery orders processed:", deliverySent);
 }
 
 main().then(() => process.exit(0)).catch(error => {
