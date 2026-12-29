@@ -3,6 +3,7 @@
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const admin = require("firebase-admin");
+const sendDeliveryOnce = require("./delivery-once");
 const {
   istanbulNow, buildMessage, buildDeliveryMessage, selectDue,
   selectDeliveryDue, allTokens, isNewTest, orderKey
@@ -13,7 +14,7 @@ const db = admin.firestore();
 const APP_URL = "https://burak64504.github.io/butik-pasta-stok/";
 const REGION = "europe-west1";
 
-async function sendReminderBatch(room, data, orders, titleBuilder, sentField, today) {
+async function sendReminderBatch(room, data, orders, titleBuilder, sentField) {
   const tokens = allTokens(data);
   if (!tokens.length || !orders.length) return;
 
@@ -21,7 +22,6 @@ async function sendReminderBatch(room, data, orders, titleBuilder, sentField, to
   const invalidTokens = new Set();
   for (const order of orders) {
     const { title, body } = titleBuilder(order);
-    const kind = sentField === "sentReminderKeys" ? "prep" : "delivery";
     const key = orderKey(order);
     const response = await admin.messaging().sendEachForMulticast({
       tokens,
@@ -30,13 +30,12 @@ async function sendReminderBatch(room, data, orders, titleBuilder, sentField, to
         title,
         body,
         orderId: String(order.id),
-        tag: kind + "-" + key,
+        tag: "prep-" + key,
         url: APP_URL + "?tab=orders"
       },
       webpush: { headers: { Urgency: "high", TTL: "86400" } }
     });
 
-    // En az bir cihaz başarılıysa bu bildirim türü sipariş için gönderilmiş sayılır.
     if (response.successCount > 0) sentKeys.push(key);
     response.responses.forEach((result, index) => {
       const code = (result.error && result.error.code) || "";
@@ -45,14 +44,12 @@ async function sendReminderBatch(room, data, orders, titleBuilder, sentField, to
         code.includes("invalid-registration-token")
       )) invalidTokens.add(tokens[index]);
     });
-    console.log(kind + " reminder", room.id, key, "success:", response.successCount, "failure:", response.failureCount);
+    console.log("prep reminder", room.id, key, "success:", response.successCount, "failure:", response.failureCount);
   }
 
   const update = {};
   if (sentKeys.length) update[sentField] = admin.firestore.FieldValue.arrayUnion(...sentKeys);
-  if (invalidTokens.size) {
-    update.fcmTokens = admin.firestore.FieldValue.arrayRemove(...invalidTokens);
-  }
+  if (invalidTokens.size) update.fcmTokens = admin.firestore.FieldValue.arrayRemove(...invalidTokens);
   if (Object.keys(update).length) await room.ref.set(update, { merge: true });
   if (invalidTokens.size) {
     for (const [deviceId, token] of Object.entries(data.deviceTokens || {})) {
@@ -83,8 +80,13 @@ exports.sendCakePrepReminders = onSchedule({
       const prepDue = selectDue(orders, today, sentPrep);
       const deliveryDue = selectDeliveryDue(orders, today, sentDelivery);
 
-      await sendReminderBatch(room, data, prepDue, buildMessage, "sentReminderKeys", today);
-      await sendReminderBatch(room, data, deliveryDue, buildDeliveryMessage, "sentDeliveryKeys", today);
+      await sendReminderBatch(room, data, prepDue, buildMessage, "sentReminderKeys");
+      // Delivery-day pushes use a per-order, per-device Firestore transaction lock.
+      // This also protects against a simultaneous GitHub Actions/manual run.
+      await sendDeliveryOnce({
+        admin, room, data, orders: deliveryDue,
+        buildMessage: buildDeliveryMessage, appUrl: APP_URL
+      });
     } catch (error) {
       console.error("Scheduled order reminders failed for room", room.id, error);
     }
